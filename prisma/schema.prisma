@@ -1,0 +1,258 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PaymentMethod {
+  ONLINE
+  COD
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  COD_PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum ReturnType {
+  DAMAGE
+  RETURN
+}
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  RECEIVED
+  REFUNDED
+  REPLACEMENT_SHIPPED
+}
+
+model Product {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String
+  description String
+  categoryId  String
+  deity       String?
+  material    String?
+  sizeLabel   String?
+  pricePaise  Int
+  mrpPaise    Int?
+  stock       Int
+  badge       String?
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+
+  category     Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  festivals    Festival[]
+  images       ProductImage[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+  reservations StockReservation[]
+  reviews      Review[]
+
+  @@index([categoryId, isActive])
+}
+
+/// Two levels: a top-level category (parentId null) and its subcategories.
+/// A product may sit in either; filtering by a top-level category includes its subcategories.
+model Category {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String?
+  imageUrl    String?
+  parentId    String?
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+
+  @@index([parentId, sortOrder])
+}
+
+/// Festivals are tags: a product keeps its category and can also appear under several festivals.
+model Festival {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  products    Product[]
+
+  @@index([sortOrder])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String
+  sortOrder Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model Customer {
+  id    String @id @default(cuid())
+  email String @unique
+  phone String
+  name  String
+
+  addresses Address[]
+  carts     Cart[]
+  orders    Order[]
+  reviews   Review[]
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String
+  name       String
+  phone      String
+  line1      String
+  line2      String
+  city       String
+  state      String
+  pincode    String
+  isDefault  Boolean  @default(false)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model Cart {
+  id         String  @id @default(cuid())
+  customerId String?
+  sessionId  String? @unique
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items      CartItem[]
+
+  @@index([customerId])
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, productId])
+  @@index([productId])
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  number           String        @unique
+  customerId       String?
+  status           OrderStatus
+  paymentMethod    PaymentMethod
+  subtotalPaise    Int
+  shippingPaise    Int
+  totalPaise       Int
+  addressSnapshot  Json
+  trackingNumber   String?
+  razorpayOrderId  String?       @unique
+  createdAt        DateTime      @default(now())
+  customer         Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items            OrderItem[]
+  payments         Payment[]
+  reservations     StockReservation[]
+  returnRequests   ReturnRequest[]
+  reviews          Review[]
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  productId      String
+  nameSnapshot   String
+  unitPricePaise Int
+  quantity       Int
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id                String @id @default(cuid())
+  orderId           String
+  razorpayPaymentId String @unique
+  amountPaise       Int
+  status            String
+  rawEvent          Json
+  order             Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model StockReservation {
+  id        String   @id @default(cuid())
+  productId String
+  quantity  Int
+  orderId   String
+  expiresAt DateTime
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([orderId])
+  @@index([expiresAt])
+}
+
+model ReturnRequest {
+  id         String       @id @default(cuid())
+  orderId    String
+  type       ReturnType
+  reason     String
+  photoUrls  String[]
+  status     ReturnStatus @default(REQUESTED)
+  adminNote  String?
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  customerId String
+  orderId    String
+  rating     Int
+  body       String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, productId])
+  @@index([productId])
+  @@index([customerId])
+}
+
+model NewsletterSubscriber {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  confirmedAt DateTime?
+}

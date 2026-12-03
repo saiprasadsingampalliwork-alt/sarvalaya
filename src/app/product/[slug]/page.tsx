@@ -1,0 +1,151 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Gallery } from "@/components/product/gallery";
+import { ProductInfo, ProductPromises, ProductSpecs } from "@/components/product/product-details";
+import { PurchasePanel } from "@/components/product/purchase-panel";
+import { ProductCard } from "@/components/shop/product-card";
+import { Badge } from "@/components/ui/badge";
+import { Container } from "@/components/ui/container";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { careParagraphs, deliveryParagraphs, productPromises } from "@/content/product-info";
+import { getProductBySlug, getRelatedProducts, stockLabel, stockState } from "@/lib/catalog";
+import { formatINR } from "@/lib/format-inr";
+import { cn } from "@/lib/cn";
+import { categoryHref } from "@/lib/shop-params";
+
+type ProductPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) {
+    return { title: "Piece not found" };
+  }
+
+  return {
+    title: product.name,
+    description: product.description,
+    openGraph: {
+      title: product.name,
+      description: product.description,
+      images: product.images[0] ? [{ url: product.images[0].url, alt: product.images[0].alt }] : [],
+    },
+  };
+}
+
+export default async function ProductPage({ params }: ProductPageProps) {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) notFound();
+
+  const related = await getRelatedProducts(product);
+  const state = stockState(product.stock);
+  const showMrp = product.mrpPaise != null && product.mrpPaise > product.pricePaise;
+  const jsonLd = await productJsonLd(product);
+
+  return (
+    <Container className="py-10 sm:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-cream">
+        <ol className="flex flex-wrap items-center gap-x-2">
+          <li>
+            <Link href="/shop" className="inline-flex min-h-11 items-center hover:text-gold">
+              Shop
+            </Link>
+          </li>
+          {[product.category.parent, product.category].map((crumb) =>
+            crumb ? (
+              <li key={crumb.slug} className="flex items-center gap-x-2">
+                <span aria-hidden="true">/</span>
+                <Link href={categoryHref(crumb.slug)} className="inline-flex min-h-11 items-center hover:text-gold">
+                  {crumb.name}
+                </Link>
+              </li>
+            ) : null,
+          )}
+        </ol>
+      </nav>
+      <div className="grid items-start gap-8 lg:grid-cols-2 xl:gap-14">
+        {/* The photo stays in view while the details scroll on desktop. */}
+        <div className="lg:sticky lg:top-6">
+          <Gallery images={product.images.map((image) => ({ url: image.url, alt: image.alt }))} name={product.name} />
+        </div>
+        <div>
+          <Link
+            href={categoryHref(product.category.slug)}
+            className="inline-flex min-h-8 items-center text-xs font-semibold tracking-[0.18em] text-gold uppercase hover:underline"
+          >
+            {product.category.name}
+          </Link>
+          {product.badge ? <Badge className="ml-3 align-middle">{product.badge}</Badge> : null}
+          <h1 className="mt-1 font-serif text-4xl leading-tight font-bold text-cream sm:text-5xl">{product.name}</h1>
+          <p className="mt-4 flex flex-wrap items-baseline gap-3">
+            <span className="font-serif text-4xl font-bold text-gold">{formatINR(product.pricePaise)}</span>
+            {showMrp && product.mrpPaise != null ? (
+              <>
+                <span className="text-lg text-cream/80 line-through">{formatINR(product.mrpPaise)}</span>
+                <span className="border border-gold/60 px-2 py-0.5 text-sm font-semibold text-gold">
+                  Save {formatINR(product.mrpPaise - product.pricePaise)} ({Math.round(((product.mrpPaise - product.pricePaise) / product.mrpPaise) * 100)}% off)
+                </span>
+              </>
+            ) : null}
+          </p>
+          <p className={cn("mt-3 text-base font-semibold", state === "low-stock" ? "theme-accent" : "text-gold")}>
+            {stockLabel(product.stock)}
+          </p>
+          <ProductSpecs
+            specs={[
+              { label: "Deity", value: product.deity },
+              { label: "Material", value: product.material },
+              { label: "Size", value: product.sizeLabel },
+              { label: "Collection", value: product.category.name },
+            ]}
+          />
+          <PurchasePanel slug={product.slug} stock={product.stock} />
+          <ProductPromises items={productPromises()} />
+          <ProductInfo description={product.description} care={careParagraphs} delivery={deliveryParagraphs()} />
+        </div>
+      </div>
+      {related.length > 0 ? (
+        <section className="mt-20 border-t border-line pt-14" aria-labelledby="related-title">
+          <SectionHeading id="related-title" align="left" eyebrow="YOU MAY ALSO LIKE" title="Related pieces" />
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
+            {related.map((item) => (
+              <li key={item.id}>
+                <ProductCard product={item} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </Container>
+  );
+}
+
+async function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>) {
+  const headerList = await headers();
+  const host = (headerList.get("x-forwarded-host") ?? headerList.get("host") ?? "").split(",")[0]?.trim();
+  const proto = (headerList.get("x-forwarded-proto") ?? "http").split(",")[0]?.trim();
+  const origin = host ? `${proto}://${host}` : "";
+  const pageUrl = `${origin}/product/${product.slug}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    sku: product.slug,
+    image: product.images.map((image) => (image.url.startsWith("http") ? image.url : `${origin}${image.url}`)),
+    offers: {
+      "@type": "Offer",
+      url: pageUrl,
+      priceCurrency: "INR",
+      price: (product.pricePaise / 100).toFixed(2),
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+  };
+}

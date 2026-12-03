@@ -1,0 +1,26 @@
+Project: Sarvalaya, an e-commerce store for god idols and pooja essentials.
+Tagline: "One stop shop for all your spiritual needs."
+
+Stack: Next.js (App Router) + TypeScript (strict), Postgres, Prisma, Zod
+for validation, Tailwind CSS, Razorpay for online payments, Resend for email.
+
+Design system (do not introduce new colors or fonts):
+--ground:#2B0A0F; --band:#3A0E15; --gold:#E3B552; --saffron:#E8891D;
+--cream:#FFF4DE; --card:#FFF9EC; --ink:#3A1416; --price:#8A2A12; --line:#6B2A22
+Fonts: Cormorant Garamond (headings), Mukta (body) via next/font.
+
+Rules:
+- All money is an integer in paise. Format only at display time with a
+  formatINR() helper.
+- Never trust the client for prices, totals, shipping or stock. Recompute
+  on the server.
+- Business rules (free-shipping threshold, shipping charge, return windows,
+  COD limits) live in /src/config/business.ts, not scattered in code.
+  Unconfirmed values are marked TODO_CONFIRM.
+- Validate every API input with Zod. Server code goes in route handlers or
+  server actions, never in client components.
+- Secrets only from environment variables. Provide .env.example.
+- Server Components by default; use "use client" only when needed.
+- Accessible by default: semantic HTML, labels, focus states, 44px touch
+  targets, WCAG AA contrast. Mobile-first, works from 360px.
+- Keep [PLACEHOLDER] copy as it is until I replace it.

@@ -24,7 +24,7 @@ export default function ShopPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <Container className="py-10 sm:py-16">
+    <Container className="pt-6 pb-10 sm:pt-8 sm:pb-16">
       <Suspense
         fallback={<LogoLoader label="Loading the shop" />}
       >

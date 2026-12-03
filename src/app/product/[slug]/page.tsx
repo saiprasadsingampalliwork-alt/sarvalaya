@@ -48,7 +48,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const jsonLd = await productJsonLd(product);
 
   return (
-    <Container className="py-10 sm:py-16">
+    <Container className="pt-6 pb-10 sm:pt-8 sm:pb-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-cream">
         <ol className="flex flex-wrap items-center gap-x-2">

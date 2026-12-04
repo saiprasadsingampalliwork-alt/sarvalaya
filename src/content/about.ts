@@ -10,41 +10,119 @@ export const aboutHero = {
   eyebrow: "OUR STORY",
   title: "Sarvalaya",
   tagline: "Brass and copper, chosen with care. Gifted with love.",
+  // Shown one after another in the arch beside the title.
+  // TODO_CONFIRM: stand-ins; swap in photos of the showroom or the family when the client sends them.
+  photos: [
+    { url: "/assets/brass-diyas.jpg", alt: "Polished brass standing diyas with lotus bases" },
+    { url: "/assets/ganesha.jpg", alt: "Polished brass idol of seated Lord Ganesha" },
+    { url: "/assets/brass-bell.jpg", alt: "Polished brass temple bell with an ornate handle" },
+    { url: "/assets/lakshmi.jpg", alt: "Polished brass idol of standing Goddess Lakshmi" },
+  ],
 };
 
-/** The family story as a timeline. Short headings are ours; the text is the client's. */
-export const aboutTimeline = [
+/**
+ * The family story's moments, grouped into chapters in aboutStory below. Short headings are ours; the text is the client's.
+ * Each moment is shown with a line sketch (see src/app/about/sketches.tsx).
+ */
+export const aboutTimeline: {
+  mark: string;
+  title: string;
+  text: string;
+  sketch: "shop" | "city" | "lamps" | "thali" | "building" | "online";
+  sketchLabel: string;
+}[] = [
   {
     mark: "1977",
     title: "Rathod Sons opens",
     text: "Our story began in 1977, when Shri Bastimal Jain Rathod and Smt. Vimala Jain opened Rathod Sons in Visakhapatnam, so families could buy kitchen utensils and household needs in one place.",
+    sketch: "shop",
+    sketchLabel: "Line sketch of the first Rathod Sons shopfront with utensils in its windows",
   },
   {
-    mark: "Five decades",
+    mark: "1977 – Now",
     title: "Growing across the city",
     text: "Over nearly five decades, Rathod Sons grew into several stores across the city. Today it is run by their sons, Shri Amit Jain Rathod and Shri Sumit Jain Rathod.",
+    sketch: "city",
+    sketchLabel: "Line sketch of several shopfronts in a row, with hills, the sun and the sea",
   },
   {
     mark: "2017",
     title: "Sarvalaya begins",
     text: "Sarvalaya was the brainchild of Shri Amit Jain Rathod. Brass, copper and deities were once a small section at Rathod Sons, but he saw the demand for them growing and believed they deserved a store of their own. In 2017, he started Sarvalaya in Allipuram to bring every pooja and spiritual need under one roof, from daily pooja essentials to temple articles like gopura kalasams, temple bells and hundis.",
+    sketch: "lamps",
+    sketchLabel: "Line sketch of a hanging temple bell, a standing diya and a kalasam",
   },
   {
     mark: "Today",
     title: "Led by Smt. Manisha Rathod",
     text: "The store did very well. Today it is run by Smt. Manisha Rathod, who took over Sarvalaya from her husband and now leads the store and everything in it.",
+    sketch: "thali",
+    sketchLabel: "Line sketch of a pooja thali with a lit diya, kumkum, flowers and incense",
   },
   {
     mark: "2026",
     title: "A new home at Rathod Square",
     text: "In 2026, Sarvalaya moved to its new home inside Rathod Square at Daba Gardens: a 3,200 sq ft showroom spread across two floors.",
+    sketch: "building",
+    sketchLabel: "Line sketch of the two-floor Rathod Square showroom",
   },
   {
     mark: "Now",
     title: "Sarvalaya goes online",
     text: "Now their daughter, Chavee Rathod, is taking Sarvalaya online for a new generation. She completed her master's in Innovation and Entrepreneurship at the University of Warwick in the UK, majoring in e-commerce, and wrote her dissertation on how to build Sarvalaya online. Seeing more young people turn to spirituality and tradition, she came back to Vizag to make it happen.",
+    sketch: "online",
+    sketchLabel: "Line sketch of a laptop and a phone, each showing a diya",
   },
 ];
+
+/**
+ * The story told as a scroll: an opening, then three chapters that group the moments above.
+ * Chapter names are ours (drawn from the client's text); the moments
+ * keep the client's words. `split` is the year shown in two halves on the chapter's title screen.
+ */
+export const aboutStory = {
+  opening: {
+    left: "Since",
+    right: "1977",
+    image: { url: "/assets/brass-diyas.jpg", alt: "Polished brass standing diyas with lotus bases" },
+    text: "From a single store in Visakhapatnam to Sarvalaya online, three generations of the Rathod family.",
+  },
+  chapters: [
+    {
+      id: "chapter-rathod-sons",
+      name: "Rathod Sons",
+      range: "1977 – 2016",
+      split: ["19", "77"],
+      tone: "cream",
+      moments: aboutTimeline.slice(0, 2),
+    },
+    {
+      id: "chapter-sarvalaya",
+      name: "Sarvalaya begins",
+      range: "2017 – 2025",
+      split: ["20", "17"],
+      tone: "saffron",
+      moments: aboutTimeline.slice(2, 4),
+    },
+    {
+      id: "chapter-new",
+      name: "A new chapter",
+      range: "2026 – Now",
+      split: ["20", "26"],
+      tone: "band",
+      moments: aboutTimeline.slice(4),
+    },
+  ],
+  closing: {
+    eyebrow: "The story continues",
+    title: "With you",
+    text: "Families anywhere can now find pieces in brass, copper and bronze that are used every day and passed down to the next generation.",
+    links: [
+      { label: "Shop the collection", href: "/shop" },
+      { label: "Visit us", href: "/contact" },
+    ],
+  },
+} as const;
 
 /** Key numbers from the story. */
 export const aboutStats = [
@@ -96,18 +174,80 @@ export const aboutGallery = [
   },
 ];
 
+/**
+ * The ranges, shown as an index. The short names are ours; each description is the client's.
+ * Ranges with a shop category link there; the rest link to the whole shop until they have one.
+ * TODO_CONFIRM: several photos are stand-ins (there are no photos yet of cookware and kansa,
+ * copper, urlis, or clothing and jewellery). Swap them when the client sends their own.
+ */
 export const aboutRange = {
   label: "What you will find",
-  title: "Everything for the home, the mandir and every occasion",
+  title: "Brass, copper and bronze, for every occasion",
+  // Shown under the list. Drawn from the client's "We guide you" text.
+  closing: {
+    text: "Not sure what you need? Tell us what it's for, and our team will help you choose.",
+    links: [
+      { label: "Shop the collection", href: "/shop" },
+      { label: "Talk to us", href: "/contact" },
+    ],
+  },
   items: [
-    "Brass pooja sets, thalis, diyas and deities for the home mandir",
-    "Temple articles: gopura kalasams, temple bells, hundis and aarti items",
-    "Brass cookware and bronze (kansa) serveware for everyday meals",
-    "Copper bottles, glasses and water tanks",
-    "Urlis and home decor for festivals and everyday living",
-    "Pooja clothing, temple jewellery, vastu products and yantras",
-    "Pelli sare items, return gifts and festival boxes",
-    "Custom gift hampers and corporate gifting",
+    {
+      name: "For the mandir",
+      href: "/shop?category=pooja-essentials",
+      action: "Shop",
+      text: "Brass pooja sets, thalis, diyas and deities for the home mandir",
+      image: { url: "/assets/pooja-set.jpg", alt: "Brass pooja thali with a small Ganesha idol, diya, and bell" },
+    },
+    {
+      name: "Temple articles",
+      href: "/shop?category=bells-shankh",
+      action: "Shop",
+      text: "Temple articles: gopura kalasams, temple bells, hundis and aarti items",
+      image: { url: "/assets/brass-bell.jpg", alt: "Polished brass temple bell" },
+    },
+    {
+      name: "Cookware & kansa",
+      href: "/shop",
+      action: "Shop",
+      text: "Brass cookware and bronze (kansa) serveware for everyday meals",
+      image: { url: "/assets/pooja-thali.jpg", alt: "Brass thali with a diya, bell, kumkum bowl, and spoon" },
+    },
+    {
+      name: "Copper",
+      href: "/shop",
+      action: "Shop",
+      text: "Copper bottles, glasses and water tanks",
+      image: { url: "/assets/materials-banner.jpg", alt: "Brass, marble, panchdhatu and carved wood laid side by side" },
+    },
+    {
+      name: "Urlis & decor",
+      href: "/shop",
+      action: "Shop",
+      text: "Urlis and home decor for festivals and everyday living",
+      image: { url: "/assets/diwali-pooja.jpg", alt: "Brass Ganesha and Lakshmi on one pedestal, ringed by lit brass diyas" },
+    },
+    {
+      name: "Clothing, jewellery & vastu",
+      href: "/shop",
+      action: "Shop",
+      text: "Pooja clothing, temple jewellery, vastu products and yantras",
+      image: { url: "/assets/navratri.jpg", alt: "Standing brass Lakshmi idol ringed by lit diyas and marigolds" },
+    },
+    {
+      name: "Pelli sare & festival gifts",
+      href: "/shop",
+      action: "Shop",
+      text: "Pelli sare items, return gifts and festival boxes",
+      image: { url: "/assets/wedding-gifts.jpg", alt: "Brass thali with a seated Lakshmi idol, two lit diyas and a bell" },
+    },
+    {
+      name: "Gift hampers",
+      href: "/shop",
+      action: "Shop",
+      text: "Custom gift hampers and corporate gifting",
+      image: { url: "/assets/ganesh-lakshmi-set.jpg", alt: "Brass Ganesh and Lakshmi idols on one pedestal" },
+    },
   ],
 };
 

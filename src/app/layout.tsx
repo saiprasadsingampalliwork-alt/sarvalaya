@@ -50,7 +50,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ToastProvider>
           <PullToRefresh />
           <Header />
-          <main id="main" className="flex-1">
+          {/* overflow-x: clip stops content that slides in from the side (reveal animations) from
+              widening the page on phones; unlike hidden it keeps sticky and pinned sections working. */}
+          <main id="main" className="flex-1 overflow-x-clip">
             {children}
           </main>
           <Footer />

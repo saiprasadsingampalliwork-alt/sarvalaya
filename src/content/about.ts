@@ -56,7 +56,7 @@ export const aboutTimeline: {
     title: "Sarvalaya begins",
     text: "Sarvalaya was the brainchild of Shri Amit Jain Rathod. Brass, copper and deities were once a small section at Rathod Sons, but he saw the demand for them growing and believed they deserved a store of their own. In 2017, he started Sarvalaya in Allipuram to bring every pooja and spiritual need under one roof, from daily pooja essentials to temple articles like gopura kalasams, temple bells and hundis.",
     sketches: [
-      { name: "idol", label: "Line sketch of a seated Ganesha with his crown, ornaments, four hands and mouse, on a lotus seat, with a diya on either side" },
+      { name: "idol", label: "Line sketch of a seated Ganesha holding lotus flowers and a bowl of laddus, with his mouse, and a diya on either side" },
       { name: "lamps", label: "Line sketch of a hanging temple bell, a standing diya and a kalasam" },
     ],
   },

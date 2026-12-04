@@ -1,3 +1,5 @@
+import type { SketchName } from "@/app/about/sketches";
+
 /**
  * Words and photos for the About page, from the client's "Sarvalaya – About Us" document.
  * Business facts (address, hours, phone) live in src/config/store.ts instead.
@@ -22,56 +24,68 @@ export const aboutHero = {
 
 /**
  * The family story's moments, grouped into chapters in aboutStory below. Short headings are ours; the text is the client's.
- * Each moment is shown with a line sketch (see src/app/about/sketches.tsx).
+ * Each moment is shown with a pair of line sketches (see src/app/about/sketches.tsx).
  */
 export const aboutTimeline: {
   mark: string;
   title: string;
   text: string;
-  sketch: "shop" | "city" | "lamps" | "thali" | "building" | "online";
-  sketchLabel: string;
+  // Two line sketches per moment (see src/app/about/sketches.tsx for the names).
+  sketches: { name: SketchName; label: string }[];
 }[] = [
   {
     mark: "1977",
     title: "Rathod Sons opens",
     text: "Our story began in 1977, when Shri Bastimal Jain Rathod and Smt. Vimala Jain opened Rathod Sons in Visakhapatnam, so families could buy kitchen utensils and household needs in one place.",
-    sketch: "shop",
-    sketchLabel: "Line sketch of the first Rathod Sons shopfront with utensils in its windows",
+    sketches: [
+      { name: "shop", label: "Line sketch of the first Rathod Sons shopfront with utensils in its windows" },
+      { name: "utensils", label: "Line sketch of a tiffin carrier, a brass handi, a kadai, tumblers and ladles on a rail" },
+    ],
   },
   {
     mark: "1977 – Now",
     title: "Growing across the city",
     text: "Over nearly five decades, Rathod Sons grew into several stores across the city. Today it is run by their sons, Shri Amit Jain Rathod and Shri Sumit Jain Rathod.",
-    sketch: "city",
-    sketchLabel: "Line sketch of several shopfronts in a row, with hills, the sun and the sea",
+    sketches: [
+      { name: "city", label: "Line sketch of several shopfronts in a row, with hills, the sun and the sea" },
+      { name: "counter", label: "Line sketch of a shop counter with a balance scale, an open ledger, a cash box and an Est. 1977 sign" },
+    ],
   },
   {
     mark: "2017",
     title: "Sarvalaya begins",
     text: "Sarvalaya was the brainchild of Shri Amit Jain Rathod. Brass, copper and deities were once a small section at Rathod Sons, but he saw the demand for them growing and believed they deserved a store of their own. In 2017, he started Sarvalaya in Allipuram to bring every pooja and spiritual need under one roof, from daily pooja essentials to temple articles like gopura kalasams, temple bells and hundis.",
-    sketch: "lamps",
-    sketchLabel: "Line sketch of a hanging temple bell, a standing diya and a kalasam",
+    sketches: [
+      { name: "idol", label: "Line sketch of a seated Ganesha with his crown, ornaments, four hands and mouse, on a lotus seat, with a diya on either side" },
+      { name: "lamps", label: "Line sketch of a hanging temple bell, a standing diya and a kalasam" },
+    ],
   },
   {
     mark: "Today",
     title: "Led by Smt. Manisha Rathod",
     text: "The store did very well. Today it is run by Smt. Manisha Rathod, who took over Sarvalaya from her husband and now leads the store and everything in it.",
-    sketch: "thali",
-    sketchLabel: "Line sketch of a pooja thali with a lit diya, kumkum, flowers and incense",
+    sketches: [
+      { name: "thali", label: "Line sketch of a pooja thali with a lit diya, kumkum, flowers and incense" },
+      { name: "shelves", label: "Line sketch of store shelves with idols, diyas, an urli, pots and copper bottles" },
+    ],
   },
   {
     mark: "2026",
     title: "A new home at Rathod Square",
     text: "In 2026, Sarvalaya moved to its new home inside Rathod Square at Daba Gardens: a 3,200 sq ft showroom spread across two floors.",
-    sketch: "building",
-    sketchLabel: "Line sketch of the two-floor Rathod Square showroom",
+    sketches: [
+      { name: "building", label: "Line sketch of the two-floor Rathod Square showroom" },
+      { name: "interior", label: "Line sketch of the showroom inside: a staircase to the second floor, a chandelier and display cases" },
+    ],
   },
   {
     mark: "Now",
     title: "Sarvalaya goes online",
     text: "Now their daughter, Chavee Rathod, is taking Sarvalaya online for a new generation. She completed her master's in Innovation and Entrepreneurship at the University of Warwick in the UK, majoring in e-commerce, and wrote her dissertation on how to build Sarvalaya online. Seeing more young people turn to spirituality and tradition, she came back to Vizag to make it happen.",
-    sketch: "online",
-    sketchLabel: "Line sketch of a laptop and a phone, each showing a diya",
+    sketches: [
+      { name: "online", label: "Line sketch of a laptop and a phone, each showing a diya" },
+      { name: "delivery", label: "Line sketch of a delivery scooter with a parcel, heading to a map pin over a house" },
+    ],
   },
 ];
 

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useInView } from "@/components/motion/use-in-view";
 import { cn } from "@/lib/cn";
+import { idolTrace } from "./idol-trace";
 
 /**
  * Line sketches for the moments of the story, drawn in the chapter's ink colour (currentColor),
@@ -10,7 +11,19 @@ import { cn } from "@/lib/cn";
  * Every stroke has pathLength="1", so CSS can draw them in from start to end (see .sketch in
  * globals.css): they draw themselves the first time the sketch scrolls into view.
  */
-export type SketchName = "shop" | "city" | "lamps" | "thali" | "building" | "online";
+export type SketchName =
+  | "shop"
+  | "utensils"
+  | "city"
+  | "counter"
+  | "lamps"
+  | "idol"
+  | "thali"
+  | "shelves"
+  | "building"
+  | "interior"
+  | "online"
+  | "delivery";
 
 export function Sketch({ name, label, className }: { name: SketchName; label: string; className?: string }) {
   const [ref, inView] = useInView<HTMLDivElement>("0px 0px -10% 0px");
@@ -338,6 +351,170 @@ const drawings: Record<SketchName, ReactNode> = {
       <P thin d="M254 192 l28 8 v8 M248 206 l12 3 M248 212 l12 3" />
       {/* Sparkles. */}
       <P thin d="M228 30 v14 M221 37 h14 M306 40 v10 M301 45 h10 M18 30 v8 M14 34 h8" />
+    </>
+  ),
+
+  // 1977, second: the kitchen utensils Rathod Sons began with.
+  utensils: (
+    <>
+      <P d="M16 212 H304" />
+      <P thin d="M16 218 H304" />
+      {/* A rail of ladles, a spatula and a sieve. */}
+      <P thin d="M150 34 H300 M164 34 v6 M196 34 v6 M228 34 v6 M262 34 v6" />
+      <P d={`M164 40 V82 ${ellipse(164, 88, 8, 5)}`} />
+      <P d="M196 40 V80 M189 80 H203 V94 H189 Z" />
+      <P thin d="M192 84 h8 M192 88 h8" />
+      <P d={`M228 40 V62 ${circle(228, 74, 12)}`} />
+      <P thin d="M220 70 h16 M220 76 h16 M224 66 v16 M232 66 v16" />
+      <P d={`M262 40 V74 ${ellipse(262, 80, 6, 4)}`} />
+      {/* Tiffin carrier, three tiers with a handle. */}
+      <P d="M44 212 V186 H92 V212 M44 186 V162 H92 V186 M46 162 V140 H90 V162" />
+      <P d="M46 140 q22 -14 44 0" />
+      {/* Side clamps rising to a curved carrying grip. */}
+      <P d="M40 200 V118 M96 200 V118 M40 118 q28 -22 56 0" />
+      <P thin d="M44 198 H92 M44 174 H92 M46 152 H90 M36 200 h8 M92 200 h8 M60 112 q8 -4 16 0" />
+      {/* A brass handi. */}
+      <P d="M136 212 c-28 0 -32 -16 -28 -28 c4 -12 14 -18 16 -28 h24 c2 10 12 16 16 28 c4 12 0 28 -28 28 Z" />
+      <P d="M120 156 h32" />
+      <P thin d="M112 186 q24 8 48 0 M116 198 q20 6 40 0 M124 166 q12 3 24 0" />
+      {/* A kadai with handles, and tumblers. */}
+      <P d="M172 194 q38 26 76 0 Z" />
+      <P thin d="M166 194 q-6 -8 4 -8 M254 194 q6 -8 -4 -8 M184 200 q26 10 52 0" />
+      <P d="M262 212 l3 -30 h22 l3 30 Z M270 182 l2 -16 h14 l2 16" />
+      <P thin d="M266 196 h20 M272 172 h12" />
+    </>
+  ),
+
+  // 1977 to now, second: the shop counter where the business was kept.
+  counter: (
+    <>
+      {/* A hanging sign. */}
+      <P thin d="M130 30 V14 M190 30 V14" />
+      <P d="M118 30 H202 V54 H118 Z" />
+      <P thin d="M122 34 H198 V50 H122 Z" />
+      <Words x={160} y={46} size={10}>EST. 1977</Words>
+      {/* Shelves on the wall behind, with pots and tumblers. */}
+      <P thin d="M24 84 H124 M196 84 H296" />
+      <P thin d="M36 84 c-6 -4 -6 -12 1 -15 v-4 h8 v4 c7 3 7 11 1 15 M60 84 c-8 -5 -8 -16 1 -20 v-5 h10 v5 c9 4 9 15 1 20 M88 84 c-6 -4 -6 -12 1 -15 v-4 h8 v4 c7 3 7 11 1 15 M206 84 l2 -16 h10 l2 16 M226 84 l2 -16 h10 l2 16 M246 84 l2 -16 h10 l2 16 M268 84 l1 -12 h8 l1 12" />
+      {/* The counter. */}
+      <P d="M24 150 H296" />
+      <P d="M30 150 V216 H290 V150" />
+      <P thin d="M40 160 H110 V206 H40 Z M120 160 H200 V206 H120 Z M210 160 H280 V206 H210 Z M14 216 H306" />
+      {/* Balance scale with pans and weights. */}
+      <P d="M70 150 h40 M90 150 V94 M58 100 H122" />
+      <P d={circle(90, 91, 3)} />
+      <P thin d="M60 100 l-8 24 M60 100 l8 24 M120 100 l-8 24 M120 100 l8 24" />
+      <P d="M48 124 q12 8 24 0 Z M108 124 q12 8 24 0 Z" />
+      <P thin d="M114 122 h6 v-5 h-6 Z M121 122 h4 v-4 h-4 Z" />
+      {/* An open ledger. */}
+      <P d="M138 150 l4 -20 q22 -6 26 4 q4 -10 26 -4 l4 20 q-22 -6 -30 2 q-8 -8 -30 -2 Z" />
+      <P thin d="M168 134 V152 M146 136 q8 -3 16 0 M145 141 q8 -3 16 0 M144 146 q8 -3 16 0 M174 136 q8 -3 16 0 M175 141 q8 -3 16 0 M176 146 q8 -3 16 0" />
+      {/* A cash box. */}
+      <P d="M222 150 V124 H272 V150 M222 132 H272" />
+      <P thin d={`${circle(247, 140, 3)} M247 143 v4`} />
+    </>
+  ),
+
+  // 2017: a seated Ganesha with his crown, ornaments, four hands and mouse, traced from the
+  // line drawing supplied for the site (see idol-trace.ts); a lit diya on either side.
+  idol: (
+    <>
+      <P d="M16 224 H304" />
+      <P thin d={[24, 36, 284, 296].map((x) => dot(x, 231)).join(" ")} />
+      {/* The traced lines are many and close together, so they use a finer pen than the other sketches. */}
+      {idolTrace.outline.map((d) => (
+        <path key={d.slice(0, 24)} d={d} pathLength={1} strokeWidth={1.5} />
+      ))}
+      {idolTrace.detail.map((d) => (
+        <path key={d.slice(0, 24)} d={d} pathLength={1} strokeWidth={1} opacity={0.9} />
+      ))}
+      <P d={`${diya(46, 220, 22)} ${diya(274, 220, 22)}`} />
+      <P thin d={`${glow(46, 208, 12)} ${glow(274, 208, 12)}`} />
+    </>
+  ),
+
+  // Today, second: the store's shelves, stocked under Smt. Manisha Rathod.
+  shelves: (
+    <>
+      {/* Sign above the shelves. */}
+      <P d="M110 14 H210 V34 H110 Z" />
+      <P thin d="M114 18 H206 V30 H114 Z" />
+      <Words x={160} y={28} size={9}>SARVALAYA</Words>
+      <P d="M40 218 V42 H280 V218" />
+      <P d="M40 92 H280 M40 144 H280 M40 196 H280" />
+      <P thin d="M44 92 v4 h232 v-4 M44 144 v4 h232 v-4 M44 196 v4 h232 v-4 M30 218 H290" />
+      {/* Top shelf: a Ganesha, a standing lamp, a bell, a pot and a plate. */}
+      <P d={`M64 92 q-2 -18 14 -22 q16 4 14 22 Z ${circle(78, 62, 8)}`} />
+      <P thin d="M70 60 q-6 0 -6 6 M86 60 q6 0 6 6 M78 66 q-2 6 2 10" />
+      <P d="M120 92 h16 M128 92 V64 M120 64 q8 7 16 0 Z" />
+      <P thin d={flame(128, 62, 9)} />
+      <P d="M158 92 q0 -22 10 -24 q10 2 10 24 Z M154 92 h28 M168 68 v-8" />
+      <P d="M214 92 c-12 0 -14 -8 -12 -14 c2 -6 8 -10 9 -14 h6 c1 4 7 8 9 14 c2 6 0 14 -12 14 Z" />
+      <P d={circle(256, 76, 14)} />
+      <P thin d={circle(256, 76, 9)} />
+      {/* Middle shelf: diyas, an urli with flowers, stacked plates. */}
+      <P d={`${diya(64, 142, 20)} ${diya(92, 142, 20)}`} />
+      <P d="M140 128 q34 26 68 0 Z" />
+      <P thin d={`${flower(162, 130, 3)} ${flower(186, 130, 3)} M146 134 q28 14 56 0`} />
+      <P thin d={`${ellipse(252, 140, 22, 4)} ${ellipse(252, 134, 20, 4)} ${ellipse(252, 128, 18, 3.5)}`} />
+      {/* Bottom shelf: kalash pots and copper bottles. */}
+      <P d="M70 196 c-14 0 -16 -10 -14 -16 c2 -8 10 -12 11 -18 h6 c1 6 9 10 11 18 c2 6 0 16 -14 16 Z M110 196 c-12 0 -14 -8 -12 -14 c2 -6 8 -10 9 -14 h6 c1 4 7 8 9 14 c2 6 0 14 -12 14 Z" />
+      <P d="M200 196 V166 q0 -6 6 -8 V150 h8 v8 q6 2 6 8 V196 Z M234 196 V166 q0 -6 6 -8 V150 h8 v8 q6 2 6 8 V196 Z" />
+      <P thin d="M200 178 h20 M234 178 h20 M150 196 l4 -24 h16 l4 24" />
+      {/* Price tags hanging from the shelf edges. */}
+      <P thin d="M88 96 v6 m-4 0 h8 v6 h-8 Z M178 148 v6 m-4 0 h8 v6 h-8 Z M232 200 v6 m-4 0 h8 v6 h-8 Z" />
+    </>
+  ),
+
+  // 2026, second: inside the new showroom, across two floors.
+  interior: (
+    <>
+      <P thin d="M10 18 H310" />
+      <P d="M10 222 H310" />
+      {/* Second floor and its railing. */}
+      <P d="M150 110 H310" />
+      <P thin d={`M150 92 H310 ${steps(158, 302, 12).map((x) => `M${x} 92 V110`).join(" ")}`} />
+      <P thin d="M170 70 H300 M182 70 q0 -16 8 -18 q8 2 8 18 M214 70 q0 -16 8 -18 q8 2 8 18 M246 70 q0 -16 8 -18 q8 2 8 18 M278 70 q0 -12 6 -14 q6 2 6 14" />
+      {/* Staircase up to it, with a handrail. */}
+      <P d="M50 222 h14 v-14 h14 v-14 h14 v-14 h14 v-14 h14 v-14 h14 v-14 h14 v-14 h14 v-14" />
+      <P thin d="M58 200 L150 88 M64 222 L150 118" />
+      {/* Chandelier with small lamps. */}
+      <P thin d="M84 18 V40" />
+      <P d="M62 52 q22 16 44 0 Z M66 52 H102" />
+      <P thin d={`${flame(68, 48, 7)} ${flame(84, 46, 8)} ${flame(100, 48, 7)} M72 60 v8 M84 62 v10 M96 60 v8`} />
+      {/* Display case on the ground floor. */}
+      <P d="M176 222 V168 H304 V222 M172 168 H308" />
+      <P thin d="M180 196 H300 M196 168 v54 M240 168 v54 M284 168 v54" />
+      <P thin d={`${diya(188, 194, 14)} ${diya(216, 194, 14)} M254 194 q0 -16 7 -18 q7 2 7 18 Z M290 194 c-6 0 -7 -4 -6 -7 c1 -4 4 -5 4 -8 h4 c0 3 3 4 4 8 c1 3 0 7 -6 7 Z`} />
+      <P thin d="M190 216 h16 M226 216 h16 M262 216 h16" />
+    </>
+  ),
+
+  // Now, second: orders on their way, by scooter to the customer's door.
+  delivery: (
+    <>
+      <P d="M10 216 H310" />
+      {/* Speed lines. */}
+      <P thin d="M24 168 h26 M14 180 h30 M30 192 h18" />
+      {/* A classic scooter: rounded rear body, low floorboard, leg shield and handlebar. */}
+      <P d={`${circle(98, 200, 15)} ${circle(212, 200, 15)}`} />
+      <P thin d={`${circle(98, 200, 5)} ${circle(212, 200, 5)}`} />
+      <P d="M80 198 q-4 -38 32 -42 h24 q12 0 14 12 l4 30 Z" />
+      <P d="M154 198 H194" />
+      <P d="M194 198 q8 -32 2 -62" />
+      <P d="M196 136 l4 -18 M190 116 h22" />
+      <P d={circle(206, 128, 4)} />
+      <P d="M102 154 q20 -10 44 0" />
+      <P thin d="M212 200 l-12 -40 M88 182 q24 6 56 0" />
+      {/* The parcel strapped to a rear rack, with a small diya mark. */}
+      <P thin d="M66 150 H104 M70 150 v8" />
+      <P d="M68 112 H110 V150 H68 Z" />
+      <P thin d={`M89 112 V150 M68 124 H110 ${diya(80, 142, 12)}`} />
+      {/* Route to the customer, and a map pin over a house. */}
+      <P thin d="M222 128 l6 -6 M234 116 l6 -6 M246 104 l6 -6 M258 92 l6 -6" />
+      <P d="M278 76 c-10 -14 -18 -22 -18 -32 a18 18 0 0 1 36 0 c0 10 -8 18 -18 32 Z" />
+      <P thin d={circle(278, 44, 6)} />
+      <P thin d="M262 104 l16 -12 l16 12 M266 102 V120 H290 V102 M275 120 V110 H281 V120" />
     </>
   ),
 };

@@ -9,7 +9,12 @@ import { cn } from "@/lib/cn";
 import { Sketch, type SketchName } from "./sketches";
 
 type Photo = { readonly url: string; readonly alt: string };
-type Moment = { readonly mark: string; readonly title: string; readonly text: string; readonly sketch: SketchName; readonly sketchLabel: string };
+type Moment = {
+  readonly mark: string;
+  readonly title: string;
+  readonly text: string;
+  readonly sketches: readonly { readonly name: SketchName; readonly label: string }[];
+};
 type Tone = "cream" | "saffron" | "band";
 type Chapter = {
   readonly id: string;
@@ -64,7 +69,7 @@ function usePinProgress(onProgress: (progress: number) => void, lead = 0) {
  * an opening with the words "Since 1977" parting around a framed photo, then three chapters.
  * Each chapter opens with a full screen title (a circle of colour, edged by the emblem's
  * mandala ring, grows to fill the screen while the year splits apart around the title), then
- * its moments scroll past a giant sticky year, with line sketches drawing themselves beside them.
+ * its moments scroll past a giant sticky year, with pairs of line sketches drawing themselves beside them.
  */
 export function Story({ story }: { story: Story }) {
   return (
@@ -317,10 +322,20 @@ function Moments({ chapter }: { chapter: Chapter }) {
             data-index={index}
             className="flex min-h-[85vh] flex-col justify-center py-16"
           >
-            <Drift strength={index % 2 === 0 ? 70 : 40} className={cn("w-[min(400px,80%)]", index % 2 === 0 ? "self-start" : "self-end")}>
-              {/* A line sketch in the chapter's ink colour, drawn in as it scrolls into view. */}
-              <Sketch name={moment.sketch} label={moment.sketchLabel} className={cn("aspect-[4/3]", tone.accent)} />
-            </Drift>
+            {/* A pair of line sketches in the chapter's ink colour, drawn in as they scroll into view:
+                the first larger, the second smaller and a little lower, each drifting at its own pace.
+                The pair swaps sides from one moment to the next. */}
+            <div className={cn("flex items-start gap-4 sm:gap-8", index % 2 === 1 && "flex-row-reverse")}>
+              {moment.sketches.map((sketch, order) => (
+                <Drift
+                  key={sketch.name}
+                  strength={order === 0 ? 70 : 30}
+                  className={order === 0 ? "w-[56%] max-w-[400px]" : "mt-12 w-[44%] max-w-[320px] sm:mt-20"}
+                >
+                  <Sketch name={sketch.name} label={sketch.label} className={cn("aspect-[4/3]", tone.accent)} />
+                </Drift>
+              ))}
+            </div>
             <p className={cn("mt-10 font-serif text-6xl leading-none font-bold lg:hidden", tone.accent)}>{moment.mark}</p>
             <h4 className="mt-6 font-serif text-3xl leading-tight font-bold sm:text-5xl lg:mt-10">{moment.title}</h4>
             <p className={cn("mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl", tone.muted)}>{moment.text}</p>

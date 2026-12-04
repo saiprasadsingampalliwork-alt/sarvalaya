@@ -22,45 +22,56 @@ export const aboutHero = {
 
 /**
  * The family story's moments, grouped into chapters in aboutStory below. Short headings are ours; the text is the client's.
- * TODO_CONFIRM: the photos are stand-ins; swap in the family's own (the first Rathod Sons
- * store, the Allipuram shop, Rathod Square) when the client sends them.
+ * Each moment is shown with a line sketch (see src/app/about/sketches.tsx).
  */
-export const aboutTimeline = [
+export const aboutTimeline: {
+  mark: string;
+  title: string;
+  text: string;
+  sketch: "shop" | "city" | "lamps" | "thali" | "building" | "online";
+  sketchLabel: string;
+}[] = [
   {
     mark: "1977",
     title: "Rathod Sons opens",
     text: "Our story began in 1977, when Shri Bastimal Jain Rathod and Smt. Vimala Jain opened Rathod Sons in Visakhapatnam, so families could buy kitchen utensils and household needs in one place.",
-    image: { url: "/assets/pooja-thali.jpg", alt: "Brass pooja thali with a lit diya, bell, kumkum bowl, and spoon" },
+    sketch: "shop",
+    sketchLabel: "Line sketch of the first Rathod Sons shopfront with utensils in its windows",
   },
   {
     mark: "1977 – Now",
     title: "Growing across the city",
     text: "Over nearly five decades, Rathod Sons grew into several stores across the city. Today it is run by their sons, Shri Amit Jain Rathod and Shri Sumit Jain Rathod.",
-    image: { url: "/assets/materials-banner.jpg", alt: "Brass, marble, panchdhatu and carved wood laid side by side" },
+    sketch: "city",
+    sketchLabel: "Line sketch of several shopfronts in a row, with hills, the sun and the sea",
   },
   {
     mark: "2017",
     title: "Sarvalaya begins",
     text: "Sarvalaya was the brainchild of Shri Amit Jain Rathod. Brass, copper and deities were once a small section at Rathod Sons, but he saw the demand for them growing and believed they deserved a store of their own. In 2017, he started Sarvalaya in Allipuram to bring every pooja and spiritual need under one roof, from daily pooja essentials to temple articles like gopura kalasams, temple bells and hundis.",
-    image: { url: "/assets/brass-diyas.jpg", alt: "Polished brass standing diyas with lotus bases" },
+    sketch: "lamps",
+    sketchLabel: "Line sketch of a hanging temple bell, a standing diya and a kalasam",
   },
   {
     mark: "Today",
     title: "Led by Smt. Manisha Rathod",
     text: "The store did very well. Today it is run by Smt. Manisha Rathod, who took over Sarvalaya from her husband and now leads the store and everything in it.",
-    image: { url: "/assets/pooja-set.jpg", alt: "Brass pooja thali with a small Ganesha idol, diya, and bell" },
+    sketch: "thali",
+    sketchLabel: "Line sketch of a pooja thali with a lit diya, kumkum, flowers and incense",
   },
   {
     mark: "2026",
     title: "A new home at Rathod Square",
     text: "In 2026, Sarvalaya moved to its new home inside Rathod Square at Daba Gardens: a 3,200 sq ft showroom spread across two floors.",
-    image: { url: "/assets/mandir-starter.jpg", alt: "Small brass Ganesha on a wooden shrine with a diya and bell" },
+    sketch: "building",
+    sketchLabel: "Line sketch of the two-floor Rathod Square showroom",
   },
   {
     mark: "Now",
     title: "Sarvalaya goes online",
     text: "Now their daughter, Chavee Rathod, is taking Sarvalaya online for a new generation. She completed her master's in Innovation and Entrepreneurship at the University of Warwick in the UK, majoring in e-commerce, and wrote her dissertation on how to build Sarvalaya online. Seeing more young people turn to spirituality and tradition, she came back to Vizag to make it happen.",
-    image: { url: "/assets/daily-worship.jpg", alt: "Brass aarti thali with a lit diya, bell, and incense" },
+    sketch: "online",
+    sketchLabel: "Line sketch of a laptop and a phone, each showing a diya",
   },
 ];
 

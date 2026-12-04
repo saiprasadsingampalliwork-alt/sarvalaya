@@ -6,9 +6,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { BrandMark } from "@/components/brand-mark";
 import { useScrollFrame } from "@/components/motion/use-in-view";
 import { cn } from "@/lib/cn";
+import { Sketch, type SketchName } from "./sketches";
 
 type Photo = { readonly url: string; readonly alt: string };
-type Moment = { readonly mark: string; readonly title: string; readonly text: string; readonly image: Photo };
+type Moment = { readonly mark: string; readonly title: string; readonly text: string; readonly sketch: SketchName; readonly sketchLabel: string };
 type Tone = "cream" | "saffron" | "band";
 type Chapter = {
   readonly id: string;
@@ -30,13 +31,10 @@ type Story = {
 };
 
 // Colours for each chapter. Literal class strings so Tailwind generates them.
-// `photo`: how the cream-backed photos sit on the chapter's colour. On saffron they are multiplied
-// in, so the cream takes on the saffron; on maroon that would turn the brass black, so they keep
-// their soft-edged cream glow instead.
-const tones: Record<Tone, { bg: string; text: string; accent: string; muted: string; photo: string }> = {
-  cream: { bg: "bg-cream", text: "text-ink", accent: "text-price", muted: "text-ink/70", photo: "" },
-  saffron: { bg: "bg-saffron", text: "text-on-saffron", accent: "text-on-saffron", muted: "text-on-saffron/75", photo: "mix-blend-multiply" },
-  band: { bg: "bg-band", text: "text-cream", accent: "text-gold", muted: "text-cream/70", photo: "" },
+const tones: Record<Tone, { bg: string; text: string; accent: string; muted: string }> = {
+  cream: { bg: "bg-cream", text: "text-ink", accent: "text-price", muted: "text-ink/70" },
+  saffron: { bg: "bg-saffron", text: "text-on-saffron", accent: "text-on-saffron", muted: "text-on-saffron/75" },
+  band: { bg: "bg-band", text: "text-cream", accent: "text-gold", muted: "text-cream/70" },
 };
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -66,7 +64,7 @@ function usePinProgress(onProgress: (progress: number) => void, lead = 0) {
  * an opening with the words "Since 1977" parting around a framed photo, then three chapters.
  * Each chapter opens with a full screen title (a circle of colour, edged by the emblem's
  * mandala ring, grows to fill the screen while the year splits apart around the title), then
- * its moments scroll past a giant sticky year, with soft-edged photos drifting beside them.
+ * its moments scroll past a giant sticky year, with line sketches drawing themselves beside them.
  */
 export function Story({ story }: { story: Story }) {
   return (
@@ -319,14 +317,9 @@ function Moments({ chapter }: { chapter: Chapter }) {
             data-index={index}
             className="flex min-h-[85vh] flex-col justify-center py-16"
           >
-            {/* The blend sits on the moving wrapper: it forms its own layer, so a blend inside it
-                would only mix with that layer, not the chapter's colour. */}
-            <Drift strength={index % 2 === 0 ? 70 : 40} className={cn("w-[min(320px,70%)]", index % 2 === 0 ? "self-start" : "self-end", tone.photo)}>
-              {/* No frame: only a thin band along each edge fades out (keeping the photo's rectangle),
-                  so it blends into the chapter's colour without losing much of the picture. */}
-              <div className="relative aspect-[4/3] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent),linear-gradient(to_bottom,transparent,#000_12%,#000_88%,transparent)]">
-                <Image src={moment.image.url} alt={moment.image.alt} fill className="object-cover" sizes="320px" />
-              </div>
+            <Drift strength={index % 2 === 0 ? 70 : 40} className={cn("w-[min(400px,80%)]", index % 2 === 0 ? "self-start" : "self-end")}>
+              {/* A line sketch in the chapter's ink colour, drawn in as it scrolls into view. */}
+              <Sketch name={moment.sketch} label={moment.sketchLabel} className={cn("aspect-[4/3]", tone.accent)} />
             </Drift>
             <p className={cn("mt-10 font-serif text-6xl leading-none font-bold lg:hidden", tone.accent)}>{moment.mark}</p>
             <h4 className="mt-6 font-serif text-3xl leading-tight font-bold sm:text-5xl lg:mt-10">{moment.title}</h4>

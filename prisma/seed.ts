@@ -328,6 +328,7 @@ const products: SeedProduct[] = [
     festivals: ["maha-shivratri", "sawan"],
     deity: "Shiva",
     material: "Rudraksha",
+    image: { url: "/assets/rudraksha-bracelet.jpg", alt: "Rudraksha bead bracelet with small gold spacers between the beads" },
   },
 ];
 

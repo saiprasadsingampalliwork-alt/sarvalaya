@@ -211,6 +211,146 @@ body {
   }
 }
 
+/* About page story: the giant sticky year rolls up into place each time it changes. */
+@keyframes year-roll {
+  from {
+    opacity: 0;
+    transform: translateY(35%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* About page "What you will find" index: as it scrolls in, each row's line draws across from
+   the left and its words settle, one row after another (--i is the row number). */
+.range-line,
+.range-body {
+  transition:
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 700ms ease-out;
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.range-line {
+  transform-origin: left;
+}
+
+.js .range-index:not([data-revealed]) .range-line {
+  transform: scaleX(0);
+}
+
+.js .range-index:not([data-revealed]) .range-body {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .range-line,
+  .range-body {
+    transition: none;
+  }
+
+  .js .range-index:not([data-revealed]) .range-line,
+  .js .range-index:not([data-revealed]) .range-body {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* About page "In our words": each quote's words brighten as it scrolls through the screen,
+   then the name writes itself in like a signature (voices.tsx sets data-lit and data-signed).
+   Only once scripts run, and never with reduced motion, so the words are always readable. */
+.voice-word {
+  transition: color 400ms ease-out;
+}
+
+.js .voice-quote .voice-word:not([data-lit]) {
+  color: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.voice-signature {
+  transition: clip-path 1400ms cubic-bezier(0.6, 0.05, 0.3, 1);
+}
+
+.voice-swash {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms ease-out 1100ms;
+}
+
+.voice-role {
+  transition: opacity 700ms ease-out 1500ms;
+}
+
+.js .voice:not([data-signed]) .voice-signature {
+  clip-path: inset(-20% 100% -40% 0);
+}
+
+.js .voice:not([data-signed]) .voice-swash {
+  stroke-dashoffset: 1;
+}
+
+.js .voice:not([data-signed]) .voice-role {
+  opacity: 0;
+}
+
+.js .voice[data-signed] .voice-signature {
+  clip-path: inset(-20% 0 -40% 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-word,
+  .voice-signature,
+  .voice-swash,
+  .voice-role {
+    transition: none;
+  }
+
+  .js .voice-quote .voice-word:not([data-lit]) {
+    color: inherit;
+  }
+
+  .js .voice:not([data-signed]) .voice-signature {
+    clip-path: none;
+  }
+
+  .js .voice:not([data-signed]) .voice-swash {
+    stroke-dashoffset: 0;
+  }
+
+  .js .voice:not([data-signed]) .voice-role {
+    opacity: 1;
+  }
+}
+
+/* About hero arch: the gold outline draws itself in, then the finial fades in at the top. */
+@keyframes arch-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.arch-line {
+  stroke-dasharray: 1;
+  animation: arch-draw 1800ms cubic-bezier(0.6, 0.05, 0.3, 1) 300ms both;
+}
+
+.arch-finial {
+  animation: fade-in 700ms ease-out 1800ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch-line,
+  .arch-finial {
+    animation: none;
+  }
+}
+
 /* Deity strip on the home page: two copies of the list slide left forever, pausing on hover
    or keyboard focus. With reduced motion it becomes a normal sideways-scrolling row. */
 .marquee {

@@ -64,7 +64,8 @@ async function CategoryTiles() {
 export default function HomePage() {
   return (
     <>
-      <section className="home-hero py-14 sm:py-20" aria-labelledby="hero-title">
+      {/* Fills the first screen below the header (about 4.5rem tall), so the next sections only appear once you scroll. */}
+      <section className="home-hero flex min-h-[calc(100lvh-4.5rem)] items-center py-14 sm:py-20" aria-labelledby="hero-title">
         <Container className="flex flex-wrap items-center gap-10">
           <div className="flex min-w-0 flex-1 basis-[440px] flex-col gap-5">
             {/* The hero is in view on load, so these play in sequence as the page opens. */}

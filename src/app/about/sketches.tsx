@@ -415,19 +415,33 @@ const drawings: Record<SketchName, ReactNode> = {
     </>
   ),
 
-  // 2017: a seated Ganesha with his crown, ornaments, four hands and mouse, traced from the
+  // 2017: a seated Ganesha with his crown, lotus flowers, four hands and mouse, traced from the
   // line drawing supplied for the site (see idol-trace.ts); a lit diya on either side.
   idol: (
     <>
       <P d="M16 224 H304" />
       <P thin d={[24, 36, 284, 296].map((x) => dot(x, 231)).join(" ")} />
-      {/* The traced lines are many and close together, so they use a finer pen than the other sketches. */}
+      {/* The longest traced strokes use the main pen, the rest the fine pen, like the other sketches. */}
       {idolTrace.outline.map((d) => (
-        <path key={d.slice(0, 24)} d={d} pathLength={1} strokeWidth={1.5} />
+        <P key={d.slice(0, 24)} d={d} />
       ))}
       {idolTrace.detail.map((d) => (
-        <path key={d.slice(0, 24)} d={d} pathLength={1} strokeWidth={1} opacity={0.9} />
+        <P key={d.slice(0, 24)} thin d={d} />
       ))}
+      {/* The Om between the eyes, set as the character itself (Mukta has Devanagari); it fades in
+          with the drawing's lettering. */}
+      <text
+        x={idolTrace.om.x}
+        y={idolTrace.om.y}
+        fontSize={idolTrace.om.size}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill="currentColor"
+        stroke="none"
+        className="sketch-words font-sans"
+      >
+        ॐ
+      </text>
       <P d={`${diya(46, 220, 22)} ${diya(274, 220, 22)}`} />
       <P thin d={`${glow(46, 208, 12)} ${glow(274, 208, 12)}`} />
     </>

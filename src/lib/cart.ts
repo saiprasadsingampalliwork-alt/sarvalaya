@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
 export const CART_SESSION_COOKIE = "sarvalaya_cart";
+/** The last order request placed in this browser, so only it can open that thank-you page. */
+export const LAST_ORDER_COOKIE = "sarvalaya_last_order";
 
 const thirtyDays = 60 * 60 * 24 * 30;
 
@@ -59,4 +61,18 @@ export async function getCartLines() {
   });
 
   return cart?.items ?? [];
+}
+
+/** An order request for its thank-you page, but only in the browser that placed it. */
+export async function getOwnOrder(number: string) {
+  if ((await cookies()).get(LAST_ORDER_COOKIE)?.value !== number) return null;
+  return prisma.order.findUnique({
+    where: { number },
+    include: {
+      items: {
+        orderBy: { id: "asc" },
+        include: { product: { select: { slug: true, images: { orderBy: { sortOrder: "asc" }, take: 1 } } } },
+      },
+    },
+  });
 }

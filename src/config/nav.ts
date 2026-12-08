@@ -3,7 +3,7 @@ export const mainNav = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
   { href: "/festivals", label: "Festivals" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ] as const;
 

@@ -7,6 +7,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { RevealWords } from "@/components/motion/reveal-words";
 import { RollText } from "@/components/motion/roll-text";
 import { Container } from "@/components/ui/container";
+import { Wordmark } from "@/components/wordmark";
 import { store, storeAddressLines } from "@/config/store";
 import {
   aboutGallery,
@@ -30,7 +31,7 @@ import { PromiseCards } from "./promise-cards";
 import { RangeIndex } from "./range-index";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Us",
   description: `${store.name}: ${aboutHero.tagline} A Rathod family business in Visakhapatnam since 1977.`,
 };
 
@@ -87,11 +88,12 @@ function Hero() {
               {aboutHero.eyebrow}
             </p>
           </Reveal>
-          <RevealWords
-            as="h1"
-            text={aboutHero.title}
-            className="mt-8 font-serif sm:mt-10 text-7xl leading-none font-bold text-cream sm:text-9xl xl:text-[10rem]"
-          />
+          {/* The name as the logo's wordmark; RevealWords (word by word) would not suit a single drawn mark. */}
+          <Reveal variant="blur">
+            <h1 id="about-title" className="mt-8 text-cream sm:mt-10">
+              <Wordmark className="w-full max-w-[34rem]" />
+            </h1>
+          </Reveal>
           <Reveal delay={350} variant="blur">
             <p className="mt-6 max-w-xl font-serif text-2xl leading-snug text-gold sm:text-3xl">{aboutHero.tagline}</p>
           </Reveal>

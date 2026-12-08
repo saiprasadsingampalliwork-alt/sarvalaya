@@ -5,6 +5,7 @@ import { CartBadge } from "@/components/cart-badge";
 import { PrimaryNav } from "@/components/category-menu";
 import { MobileNav } from "@/components/mobile-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Wordmark } from "@/components/wordmark";
 import { Container } from "@/components/ui/container";
 import { getMenu } from "@/lib/menu";
 
@@ -12,7 +13,7 @@ const tagline = "One stop shop for all your spiritual needs";
 const desktopLinks = [
   { href: "/shop", label: "Shop" },
   { href: "/festivals", label: "Festivals" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -32,9 +33,7 @@ export async function Header() {
           <Link href="/" className="flex min-w-0 items-center gap-3 py-2.5">
             <BrandMark className="size-12 sm:size-14" />
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="font-serif text-[1.6rem] leading-none font-bold tracking-[0.04em] text-gold sm:text-[2rem] sm:tracking-[0.06em]">
-                Sarvalaya
-              </span>
+              <Wordmark className="w-36 text-gold sm:w-44" />
               <span className="hidden text-xs leading-snug tracking-wide text-cream min-[400px]:block sm:tracking-[0.08em]">{tagline}</span>
             </span>
           </Link>

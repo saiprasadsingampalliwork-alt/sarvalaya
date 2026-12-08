@@ -536,3 +536,82 @@ html[data-theme="purple"] .theme-switch-thumb {
     transition: none;
   }
 }
+
+/* Cart and checkout: blocks fade and rise in one after another when the page opens (--i sets the
+   order). "backwards" only holds the start until each one begins, so the cart's own opacity
+   transitions (a removed row folding away) still work afterwards. */
+@keyframes cart-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .cart-enter {
+    animation: cart-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+}
+
+/* A gold line running under the order button while the request is being sent. */
+@keyframes sending-line {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.sending-line {
+  animation: sending-line 1100ms cubic-bezier(0.6, 0.05, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sending-line {
+    animation: none;
+    transform: none;
+    opacity: 0.6;
+  }
+}
+
+/* Product reviews: when the section scrolls into view, the star bars fill to their share one
+   after another and the first reviews fade up in turn (reviews.tsx sets data-revealed). */
+.review-bar {
+  transform: scaleX(var(--share, 0));
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+
+.review-item {
+  transition:
+    opacity 700ms ease-out,
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+.js .reviews:not([data-revealed]) .review-bar {
+  transform: scaleX(0);
+}
+
+.js .reviews:not([data-revealed]) .review-item {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-bar,
+  .review-item {
+    transition: none;
+  }
+
+  .js .reviews:not([data-revealed]) .review-bar {
+    transform: scaleX(var(--share, 0));
+  }
+
+  .js .reviews:not([data-revealed]) .review-item {
+    opacity: 1;
+    transform: none;
+  }
+}

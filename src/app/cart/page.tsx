@@ -1,10 +1,13 @@
-import { Suspense } from "react";
-import Link from "next/link";
+import { Suspense, type CSSProperties } from "react";
+import { Sketch } from "@/app/about/sketches";
+import { HomeProductCard } from "@/components/home/home-product-card";
 import { LogoLoader } from "@/components/logo-loader";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getCartLines } from "@/lib/cart";
-import { formatINR } from "@/lib/format-inr";
+import { getNewestProducts, getProductsByBadge } from "@/lib/catalog";
+import { CartView, type CartLine } from "./cart-view";
 
 export const metadata = {
   title: "Cart",
@@ -24,38 +27,57 @@ export default function CartPage() {
 async function CartContents() {
   const lines = await getCartLines();
 
-  if (lines.length === 0) {
-    return (
-      <div className="mt-8">
-        <p className="text-cream">Your cart is empty.</p>
-        <Link href="/shop" className="mt-4 inline-flex min-h-11 items-center text-gold">
-          Continue to the shop
-        </Link>
-      </div>
-    );
-  }
+  if (lines.length === 0) return <EmptyCart />;
 
-  const subtotalPaise = lines.reduce((sum, line) => sum + line.product.pricePaise * line.quantity, 0);
+  const view: CartLine[] = lines.map((line) => ({
+    id: line.id,
+    slug: line.product.slug,
+    name: line.product.name,
+    meta: [line.product.material, line.product.sizeLabel].filter(Boolean).join(" · "),
+    pricePaise: line.product.pricePaise,
+    stock: line.product.stock,
+    quantity: line.quantity,
+    image: line.product.images[0] ? { url: line.product.images[0].url, alt: line.product.images[0].alt } : null,
+  }));
+
+  return <CartView lines={view} />;
+}
+
+/** An empty cart: a diya sketch that draws itself in, a way back to the shop, and three popular pieces. */
+async function EmptyCart() {
+  const bestSellers = await getProductsByBadge("BEST SELLER", 3);
+  const fill = bestSellers.length < 3 ? await getNewestProducts(6) : [];
+  const popular = [...bestSellers, ...fill.filter((product) => !bestSellers.some((best) => best.id === product.id))].slice(0, 3);
 
   return (
-    <div className="mt-8 max-w-3xl">
-      <ul className="divide-y divide-line border-y border-line">
-        {lines.map((line) => (
-          <li key={line.id} className="flex items-center justify-between gap-4 py-4">
-            <div>
-              <Link href={`/product/${line.product.slug}`} className="font-serif text-2xl text-cream hover:text-gold">
-                {line.product.name}
-              </Link>
-              <p className="text-sm text-cream">Quantity {line.quantity}</p>
-            </div>
-            <p className="font-serif text-2xl text-gold">{formatINR(line.product.pricePaise * line.quantity)}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 flex items-baseline justify-between text-cream">
-        <span>Subtotal</span>
-        <span className="font-serif text-3xl text-gold">{formatINR(subtotalPaise)}</span>
-      </p>
+    <div className="mt-6">
+      <div className="flex flex-col items-center text-center">
+        <Sketch name="lamps" label="A line drawing of lit brass diyas" className="w-full max-w-[22rem] text-gold" />
+        <p className="cart-enter mt-4 font-serif text-3xl font-bold text-cream sm:text-4xl" style={{ "--i": 1 } as CSSProperties}>
+          Your cart is empty
+        </p>
+        <p className="cart-enter mt-3 max-w-md text-cream/75" style={{ "--i": 2 } as CSSProperties}>
+          Idols, diyas and pooja essentials in brass, copper and bronze are waiting in the shop.
+        </p>
+        <div className="cart-enter mt-7" style={{ "--i": 3 } as CSSProperties}>
+          <Button href="/shop">Browse the shop</Button>
+        </div>
+      </div>
+
+      {popular.length > 0 ? (
+        <section aria-labelledby="popular-title" className="mt-20">
+          <h2 id="popular-title" className="font-serif text-3xl font-bold text-cream">
+            Popular with our customers
+          </h2>
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {popular.map((product, index) => (
+              <li key={product.id} className="cart-enter" style={{ "--i": index + 4 } as CSSProperties}>
+                <HomeProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

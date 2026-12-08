@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/home/add-to-cart-button";
 import { Badge } from "@/components/ui/badge";
+import { CardRating } from "@/components/ui/card-rating";
 import type { ProductCard } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/format-inr";
@@ -36,6 +37,7 @@ export function HomeProductCard({ product, featured = false }: { product: Produc
           {product.name}
         </Link>
       </h3>
+      <CardRating slug={product.slug} className="mx-[18px] mt-2" />
       <span className={cn("mx-[18px] block h-px w-9 bg-gold", featured ? "mt-3" : "mt-auto")} aria-hidden="true" />
       <div className="mt-3.5 flex items-end justify-between gap-3 px-[18px] pb-4">
         <div className="min-w-0">

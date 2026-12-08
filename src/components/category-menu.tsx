@@ -96,7 +96,7 @@ export function PrimaryNav({ menu }: { menu: Menu }) {
       ) : null}
       <li className="flex items-center">
         <NavLink href="/about" pathname={pathname}>
-          About
+          About Us
         </NavLink>
       </li>
       <li className="flex items-center">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
+import { Wordmark } from "@/components/wordmark";
 import { Container } from "@/components/ui/container";
 import { store, storeAddressLines } from "@/config/store";
 import { getMenu } from "@/lib/menu";
@@ -13,9 +14,9 @@ export async function Footer() {
     <footer className="border-t border-line bg-ground pt-16 pb-10">
       <Container className="flex flex-wrap justify-between gap-x-16 gap-y-8">
         <div className="flex min-w-0 flex-1 basis-[280px] flex-col gap-3">
-          <p className="flex items-center gap-3 font-serif text-[2rem] leading-none font-bold tracking-[0.06em] text-gold">
+          <p className="flex items-center gap-3 text-gold">
             <BrandMark className="size-14" />
-            Sarvalaya
+            <Wordmark className="w-44" />
           </p>
           <p className="max-w-sm leading-relaxed text-cream">
             {store.footerLine}
@@ -32,7 +33,7 @@ export async function Footer() {
         <div className="flex min-w-0 flex-1 basis-[280px] flex-col">
           <h2 className="mb-1 text-base font-semibold text-gold">Contact</h2>
           <Link href="/about" className="inline-flex min-h-11 items-center text-cream hover:text-gold">
-            About
+            About Us
           </Link>
           <Link href="/contact" className="inline-flex min-h-11 items-center text-cream hover:text-gold">
             Contact
@@ -50,7 +51,7 @@ export async function Footer() {
           </address>
         </div>
         <p className="w-full border-t border-line pt-6 text-center text-sm text-cream">
-          ॥ Om Shanti Shanti Shanti ॥ &nbsp;© Sarvalaya
+          ॥ Om Shanti Shanti Shanti ॥ &nbsp;© Sarvalaya®
         </p>
       </Container>
     </footer>

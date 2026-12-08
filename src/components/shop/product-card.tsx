@@ -3,6 +3,7 @@ import Link from "next/link";
 import { stockLabel, stockState, type ProductCard } from "@/lib/catalog";
 import { formatINR } from "@/lib/format-inr";
 import { Badge } from "@/components/ui/badge";
+import { CardRating } from "@/components/ui/card-rating";
 
 export function ProductCard({ product }: { product: ProductCard }) {
   const image = product.images[0];
@@ -28,6 +29,7 @@ export function ProductCard({ product }: { product: ProductCard }) {
             {product.name}
           </Link>
         </h2>
+        <CardRating slug={product.slug} />
         <span className="mt-auto block h-px w-9 bg-gold" aria-hidden="true" />
         {meta ? <p className="text-xs font-semibold tracking-[0.16em] text-price uppercase">{meta}</p> : null}
         <p className="font-serif text-2xl leading-none font-bold text-price">{formatINR(product.pricePaise)}</p>

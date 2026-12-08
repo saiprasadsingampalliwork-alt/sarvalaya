@@ -5,11 +5,14 @@ import { notFound } from "next/navigation";
 import { Gallery } from "@/components/product/gallery";
 import { ProductInfo, ProductPromises, ProductSpecs } from "@/components/product/product-details";
 import { PurchasePanel } from "@/components/product/purchase-panel";
+import { Reviews } from "@/components/product/reviews";
+import { Stars } from "@/components/ui/stars";
 import { ProductCard } from "@/components/shop/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { careParagraphs, deliveryParagraphs, productPromises } from "@/content/product-info";
+import { SAMPLE_REVIEWS, reviewKind, sampleRatingSummary, sampleReviews } from "@/content/sample-reviews";
 import { getProductBySlug, getRelatedProducts, stockLabel, stockState } from "@/lib/catalog";
 import { formatINR } from "@/lib/format-inr";
 import { cn } from "@/lib/cn";
@@ -46,6 +49,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const state = stockState(product.stock);
   const showMrp = product.mrpPaise != null && product.mrpPaise > product.pricePaise;
   const jsonLd = await productJsonLd(product);
+  // Placeholder reviews for now (see content/sample-reviews.ts); never added to the JSON-LD.
+  const rating = sampleRatingSummary(product.slug);
+  const reviews = sampleReviews(product.slug, product.name, reviewKind(product.category.parent?.slug ?? product.category.slug));
 
   return (
     <Container className="pt-6 pb-10 sm:pt-8 sm:pb-16">
@@ -83,6 +89,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </Link>
           {product.badge ? <Badge className="ml-3 align-middle">{product.badge}</Badge> : null}
           <h1 className="mt-1 font-serif text-4xl leading-tight font-bold text-cream sm:text-5xl">{product.name}</h1>
+          <a href="#reviews" className="mt-3 inline-flex min-h-8 items-center gap-2 text-sm text-cream/80 hover:text-gold">
+            <Stars rating={rating.average} />
+            <span className="font-semibold text-cream tabular-nums">{rating.average.toFixed(1)}</span>
+            <span className="underline decoration-cream/30 underline-offset-4">
+              {rating.count} {rating.count === 1 ? "review" : "reviews"}
+            </span>
+          </a>
           <p className="mt-4 flex flex-wrap items-baseline gap-3">
             <span className="font-serif text-4xl font-bold text-gold">{formatINR(product.pricePaise)}</span>
             {showMrp && product.mrpPaise != null ? (
@@ -110,6 +123,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <ProductInfo description={product.description} care={careParagraphs} delivery={deliveryParagraphs()} />
         </div>
       </div>
+      <section id="reviews" className="mt-20 scroll-mt-8 border-t border-line pt-14" aria-labelledby="reviews-title">
+        <SectionHeading id="reviews-title" align="left" eyebrow="REVIEWS" title="What our customers say" />
+        <Reviews summary={rating} reviews={reviews} sample={SAMPLE_REVIEWS} />
+      </section>
       {related.length > 0 ? (
         <section className="mt-20 border-t border-line pt-14" aria-labelledby="related-title">
           <SectionHeading id="related-title" align="left" eyebrow="YOU MAY ALSO LIKE" title="Related pieces" />

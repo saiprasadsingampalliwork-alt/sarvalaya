@@ -208,7 +208,7 @@ function Summary({ lines, subtotal, pickup }: { lines: readonly SummaryLine[]; s
   return (
     <section
       aria-labelledby="checkout-summary"
-      className="cart-enter -order-1 rounded-[4px] bg-card p-7 text-ink shadow-[0_20px_50px_-30px_rgb(0_0_0/0.6)] sm:p-9 lg:sticky lg:top-8 lg:order-none"
+      className="cart-enter summary-panel -order-1 rounded-[4px] bg-card p-7 text-ink shadow-[0_20px_50px_-30px_rgb(0_0_0/0.6)] sm:p-9 lg:sticky lg:top-8 lg:order-none"
       style={{ "--i": 1 } as CSSProperties}
     >
       <div className="flex items-baseline justify-between gap-4">

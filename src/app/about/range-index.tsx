@@ -218,7 +218,7 @@ export function RangeIndex({ items, closing }: { items: readonly Item[]; closing
               href={link.href}
               className={cn(
                 "inline-flex min-h-11 items-center px-6 font-semibold tracking-[0.05em] transition-colors",
-                index === 0 ? "bg-price text-cream hover:bg-ink" : "border border-price text-price hover:bg-price hover:text-cream",
+                index === 0 ? "bg-price text-paper hover:bg-ink" : "border border-price text-price hover:bg-price hover:text-paper",
               )}
             >
               {link.label}

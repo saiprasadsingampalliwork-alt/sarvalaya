@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { MobileMenuSections } from "@/components/category-menu";
+import { WishlistMenuLink } from "@/components/saved/wishlist-link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { NavLinks } from "@/components/nav-links";
 import type { Menu } from "@/lib/menu";
 
@@ -58,7 +60,13 @@ export function MobileNav({ menu }: { menu: Menu }) {
           <p className="mt-3 border-t border-line pt-3 text-xs font-semibold tracking-[0.12em] text-gold uppercase">Shop by category</p>
           <MobileMenuSections menu={menu} onNavigate={() => setOpen(false)} />
           <div className="mt-3 border-t border-line pt-3">
+            <WishlistMenuLink onNavigate={() => setOpen(false)} />
             <NavLinks orientation="column" only={["/about", "/contact"]} />
+          </div>
+          {/* Phones only: the header has no room for the theme switch there. */}
+          <div className="mt-3 flex items-center justify-between border-t border-line pt-3 sm:hidden">
+            <span className="text-cream">Colour theme</span>
+            <ThemeToggle />
           </div>
         </nav>
       ) : null}

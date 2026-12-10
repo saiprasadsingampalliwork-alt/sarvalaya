@@ -4,7 +4,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useScrollFrame } from "@/components/motion/use-in-view";
 
 /**
- * The About page background. It changes from the theme's dark colour to cream once the
+ * The About page background. It changes from the theme's page colour to the light paper colour once the
  * element marked `data-flip-start` reaches the top fifth of the screen (so the dark sections
  * above have mostly scrolled away), and back when scrolling up.
  * Sections after that marker are styled for the cream background.
@@ -24,7 +24,7 @@ export function FlipSurface({ children }: { children: ReactNode }) {
   useScrollFrame(update);
 
   return (
-    <div ref={rootRef} data-surface={light ? "light" : "dark"} className="bg-ground transition-colors duration-700 ease-out data-[surface=light]:bg-cream">
+    <div ref={rootRef} data-surface={light ? "light" : "dark"} className="bg-ground transition-colors duration-700 ease-out data-[surface=light]:bg-paper">
       {children}
     </div>
   );

@@ -1,11 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { submitPurchase, type PurchaseState } from "@/app/product/actions";
+import { useToast } from "@/components/ui/toast";
 
 export function AddToCartButton({ slug, name, stock }: { slug: string; name: string; stock: number }) {
   const [state, action, pending] = useActionState(submitPurchase, null as PurchaseState | null);
   const added = state?.ok === true;
+  const { showToast } = useToast();
+
+  // Say so on screen too ("Lord Ganesha added to cart." or why it could not be added).
+  useEffect(() => {
+    if (state?.message) showToast(state.message);
+  }, [state, showToast]);
 
   return (
     <form action={action}>

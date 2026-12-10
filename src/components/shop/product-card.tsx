@@ -4,6 +4,8 @@ import { stockLabel, stockState, type ProductCard } from "@/lib/catalog";
 import { formatINR } from "@/lib/format-inr";
 import { Badge } from "@/components/ui/badge";
 import { CardRating } from "@/components/ui/card-rating";
+import { AddToCartButton } from "@/components/home/add-to-cart-button";
+import { WishlistButton } from "@/components/saved/wishlist-button";
 
 export function ProductCard({ product }: { product: ProductCard }) {
   const image = product.images[0];
@@ -11,7 +13,8 @@ export function ProductCard({ product }: { product: ProductCard }) {
   const meta = [product.material, product.sizeLabel].filter(Boolean).join(" · ");
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[4px] border border-line bg-card text-ink">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[4px] border border-line bg-card text-ink">
+      <WishlistButton slug={product.slug} name={product.name} className="absolute top-3 right-3 z-10" />
       <Link href={`/product/${product.slug}`} className="block" aria-label={image?.alt ?? product.name}>
         {image ? (
           <span className="relative block aspect-square">
@@ -32,8 +35,14 @@ export function ProductCard({ product }: { product: ProductCard }) {
         <CardRating slug={product.slug} />
         <span className="mt-auto block h-px w-9 bg-gold" aria-hidden="true" />
         {meta ? <p className="text-xs font-semibold tracking-[0.16em] text-price uppercase">{meta}</p> : null}
-        <p className="font-serif text-2xl leading-none font-bold text-price">{formatINR(product.pricePaise)}</p>
-        <p className="text-sm text-ink">{stockLabel(product.stock)}</p>
+        {/* Price and stock, with a quick add to cart that skips opening the product. */}
+        <div className="flex items-end justify-between gap-3">
+          <div className="flex flex-col gap-2">
+            <p className="font-serif text-2xl leading-none font-bold text-price">{formatINR(product.pricePaise)}</p>
+            <p className="text-sm text-ink">{stockLabel(product.stock)}</p>
+          </div>
+          <AddToCartButton slug={product.slug} name={product.name} stock={product.stock} />
+        </div>
       </div>
     </article>
   );

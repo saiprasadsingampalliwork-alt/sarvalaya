@@ -61,6 +61,7 @@ model Product {
   orderItems   OrderItem[]
   reservations StockReservation[]
   reviews      Review[]
+  stockAlerts  StockAlert[]
 
   @@index([categoryId, isActive])
 }
@@ -255,4 +256,19 @@ model NewsletterSubscriber {
   id          String    @id @default(cuid())
   email       String    @unique
   confirmedAt DateTime?
+}
+
+/// "Tell me when it is back": a phone number left on a sold-out piece, for the family to call.
+model StockAlert {
+  id         String    @id @default(cuid())
+  productId  String
+  name       String?
+  phone      String
+  createdAt  DateTime  @default(now())
+  /// Set when the family has called back (from the admin, later).
+  notifiedAt DateTime?
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, phone])
+  @@index([notifiedAt, createdAt])
 }

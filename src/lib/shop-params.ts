@@ -118,6 +118,18 @@ export function hasActiveFilters(filters: ShopFilters) {
   );
 }
 
+/** How many filters are in use (a price range counts once). */
+export function countActiveFilters(filters: ShopFilters) {
+  return [
+    filters.category,
+    filters.festival,
+    filters.deity,
+    filters.material,
+    filters.size,
+    filters.min != null || filters.max != null ? "price" : undefined,
+  ].filter(Boolean).length;
+}
+
 export function categoryHref(slug: string) {
   return `/shop?category=${slug}`;
 }

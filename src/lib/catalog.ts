@@ -226,3 +226,22 @@ export async function getNewestProducts(take = 10) {
     include: productCardSelect,
   });
 }
+
+/** Product cards for the given ids, in the same order (used by search). */
+export async function getProductCardsByIds(ids: string[]): Promise<ProductCard[]> {
+  if (ids.length === 0) return [];
+  const products = await prisma.product.findMany({ where: { id: { in: ids }, isActive: true }, include: productCardSelect });
+  const byId = new Map(products.map((product) => [product.id, product]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+/** Product cards for the given slugs, in the same order (wishlist and recently viewed). */
+export async function getProductCardsBySlugs(slugs: string[]): Promise<ProductCard[]> {
+  if (slugs.length === 0) return [];
+  const products = await prisma.product.findMany({
+    where: { slug: { in: slugs }, isActive: true, category: { isActive: true } },
+    include: productCardSelect,
+  });
+  const bySlug = new Map(products.map((product) => [product.slug, product]));
+  return slugs.flatMap((slug) => bySlug.get(slug) ?? []);
+}

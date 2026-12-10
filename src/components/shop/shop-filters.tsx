@@ -42,7 +42,8 @@ export function ShopFilters({
     <div className={cn("flex flex-col divide-y divide-line", framed && "border border-line bg-cream/[0.04]")}>
       <div className="flex min-h-14 items-center justify-between gap-3 px-5">
         <p className={eyebrow}>Refine</p>
-        {hasActiveFilters(filters) ? (
+        {/* The drawer has its own Clear all in its footer. */}
+        {hasActiveFilters(filters) && idPrefix !== "drawer" ? (
           <Link href="/shop" className="inline-flex min-h-11 items-center text-sm text-cream underline-offset-4 hover:text-gold hover:underline">
             Clear all
           </Link>

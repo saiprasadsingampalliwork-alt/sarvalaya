@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Cormorant_Garamond, Mukta } from "next/font/google";
 import Script from "next/script";
+import { BackToTop } from "@/components/back-to-top";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { ToastProvider } from "@/components/ui/toast";
+import { siteUrl } from "@/config/site";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -23,11 +25,16 @@ const mukta = Mukta({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  applicationName: "Sarvalaya",
   title: {
     default: "Sarvalaya – One stop shop for all your spiritual needs",
     template: "%s · Sarvalaya",
   },
   description: "Sarvalaya – One stop shop for all your spiritual needs. Sacred idols and pooja essentials.",
+  // Link previews (WhatsApp, Facebook, X): each page's picture comes from its opengraph-image file.
+  openGraph: { type: "website", siteName: "Sarvalaya", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -39,7 +46,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${cormorant.variable} ${mukta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-ground font-sans text-base text-cream">
         <Script id="sarvalaya-theme" strategy="beforeInteractive">
-          {`(function(){document.documentElement.classList.add("js");try{if(localStorage.getItem("sarvalaya-theme")==="purple"){document.documentElement.setAttribute("data-theme","purple");var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#1f0b30");}}catch(e){}})();`}
+          {/* Applies the saved theme before the page is drawn, so it never flashes burgundy first.
+              Gold & purple (switched off): "purple" with bar colour "#1f0b30" in place of
+              "sandalwood" and "#ecd3a6" below. */}
+          {`(function(){document.documentElement.classList.add("js");try{if(localStorage.getItem("sarvalaya-theme")==="sandalwood"){document.documentElement.setAttribute("data-theme","sandalwood");var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#ecd3a6");}}catch(e){}})();`}
         </Script>
         <a
           href="#main"
@@ -56,6 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </main>
           <Footer />
+          <BackToTop />
         </ToastProvider>
       </body>
     </html>

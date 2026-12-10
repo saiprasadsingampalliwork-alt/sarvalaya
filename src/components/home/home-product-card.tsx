@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/home/add-to-cart-button";
+import { WishlistButton } from "@/components/saved/wishlist-button";
 import { Badge } from "@/components/ui/badge";
 import { CardRating } from "@/components/ui/card-rating";
 import type { ProductCard } from "@/lib/catalog";
@@ -15,6 +16,7 @@ export function HomeProductCard({ product, featured = false }: { product: Produc
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-[4px] border border-line bg-card text-ink">
       {product.badge ? <Badge className="absolute top-3.5 left-3.5 z-10">{product.badge}</Badge> : null}
+      <WishlistButton slug={product.slug} name={product.name} className="absolute top-2.5 right-2.5 z-10" />
       <Link
         href={`/product/${product.slug}`}
         className={cn("relative block aspect-square", featured && "lg:aspect-auto lg:min-h-0 lg:flex-1")}

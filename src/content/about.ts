@@ -29,6 +29,10 @@ export const aboutHero = {
 export const aboutTimeline: {
   mark: string;
   title: string;
+  // Optional: a name shown large on its own line under the title, underlined as it scrolls in.
+  highlight?: string;
+  // Optional: a small badge above the title.
+  badge?: string;
   text: string;
   // Two line sketches per moment (see src/app/about/sketches.tsx for the names).
   sketches: { name: SketchName; label: string }[];
@@ -62,8 +66,11 @@ export const aboutTimeline: {
   },
   {
     mark: "Today",
-    title: "Led by Smt. Manisha Rathod",
-    text: "The store did very well. Today it is run by Smt. Manisha Rathod, who took over Sarvalaya from her husband and now leads the store and everything in it.",
+    badge: "Woman entrepreneur",
+    title: "The woman behind Sarvalaya,",
+    highlight: "Smt. Manisha Rathod",
+    // Reworded from the client's text to credit her role; TODO_CONFIRM with the family.
+    text: "As Sarvalaya grew, Smt. Manisha Rathod took the lead. Today she runs the store and everything in it, from choosing each piece to making sure every family leaves with exactly what they came for.",
     sketches: [
       { name: "thali", label: "Line sketch of a pooja thali with a lit diya, kumkum, flowers and incense" },
       { name: "shelves", label: "Line sketch of store shelves with idols, diyas, an urli, pots and copper bottles" },

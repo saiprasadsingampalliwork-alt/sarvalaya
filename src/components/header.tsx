@@ -4,6 +4,8 @@ import { BrandMark } from "@/components/brand-mark";
 import { CartBadge } from "@/components/cart-badge";
 import { PrimaryNav } from "@/components/category-menu";
 import { MobileNav } from "@/components/mobile-nav";
+import { HeaderSearch } from "@/components/search/header-search";
+import { WishlistLink } from "@/components/saved/wishlist-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { Container } from "@/components/ui/container";
@@ -44,7 +46,15 @@ export async function Header() {
               </Suspense>
             </nav>
             <div className="flex items-center gap-1 sm:gap-4">
-              <ThemeToggle />
+              {/* On phones the theme switch lives in the menu, so the name has room. */}
+              <span className="hidden sm:contents">
+                <ThemeToggle />
+              </span>
+              <HeaderSearch />
+              {/* On phones the wishlist is in the menu. */}
+              <span className="hidden sm:contents">
+                <WishlistLink />
+              </span>
               <CartBadge />
               <Suspense fallback={<MenuButtonFallback />}>
                 <MobileNav menu={menu} />

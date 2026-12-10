@@ -183,7 +183,7 @@ function Range() {
   return (
     // surface-light: cream on its own, but see-through when the page background change is running
     // (see globals.css), so the change from dark to cream is visible.
-    <section className="surface-light bg-cream py-24 text-ink sm:py-32" aria-labelledby="range-title">
+    <section className="surface-light bg-paper py-24 text-ink sm:py-32" aria-labelledby="range-title">
       <Container>
         {/* Not sticky: the range photo lives in the label column and the label would slide over it. */}
         <Split label={aboutRange.label} light sticky={false}>
@@ -197,7 +197,7 @@ function Range() {
 
 function Voices() {
   return (
-    <section className="surface-light bg-cream pb-24 text-ink sm:pb-32" aria-labelledby="voices-title">
+    <section className="surface-light bg-paper pb-24 text-ink sm:pb-32" aria-labelledby="voices-title">
       <Container>
         <Split label="In our words" light>
           <h2 id="voices-title" className="sr-only">
@@ -212,7 +212,7 @@ function Voices() {
 
 function Promises() {
   return (
-    <section className="surface-light bg-cream pb-24 text-ink sm:pb-32" aria-labelledby="promises-title">
+    <section className="surface-light bg-paper pb-24 text-ink sm:pb-32" aria-labelledby="promises-title">
       {/* The cards run full width, and the heading travels with them inside their pinned screen. */}
       <PromiseCards
         items={aboutPromises.items}
@@ -240,7 +240,7 @@ function Visit() {
   ].filter((detail) => detail !== null);
 
   return (
-    <section className="surface-light bg-cream pb-24 text-ink sm:pb-32" aria-labelledby="visit-title">
+    <section className="surface-light bg-paper pb-24 text-ink sm:pb-32" aria-labelledby="visit-title">
       <Container className="grid gap-12 lg:grid-cols-2 lg:items-center xl:gap-20">
         <div>
           <p className={cn("flex items-center gap-3", labelLight)}>
@@ -279,7 +279,7 @@ function Visit() {
           <Reveal delay={400} className="mt-12 flex flex-wrap gap-3.5">
             <Link
               href="/shop"
-              className="group inline-flex min-h-12 items-center rounded-[2px] bg-ink px-7 text-base font-semibold tracking-[0.05em] text-cream"
+              className="group inline-flex min-h-12 items-center rounded-[2px] bg-ink px-7 text-base font-semibold tracking-[0.05em] text-paper"
             >
               <RollText text="Shop the collection" />
             </Link>

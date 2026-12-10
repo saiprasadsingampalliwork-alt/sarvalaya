@@ -12,6 +12,8 @@ type Photo = { readonly url: string; readonly alt: string };
 type Moment = {
   readonly mark: string;
   readonly title: string;
+  readonly highlight?: string;
+  readonly badge?: string;
   readonly text: string;
   readonly sketches: readonly { readonly name: SketchName; readonly label: string }[];
 };
@@ -37,8 +39,8 @@ type Story = {
 
 // Colours for each chapter. Literal class strings so Tailwind generates them.
 const tones: Record<Tone, { bg: string; text: string; accent: string; muted: string }> = {
-  cream: { bg: "bg-cream", text: "text-ink", accent: "text-price", muted: "text-ink/70" },
-  saffron: { bg: "bg-saffron", text: "text-on-saffron", accent: "text-on-saffron", muted: "text-on-saffron/75" },
+  cream: { bg: "bg-paper", text: "text-ink", accent: "text-price", muted: "text-ink/70" },
+  saffron: { bg: "bg-saffron", text: "text-on-saffron", accent: "text-on-saffron", muted: "text-on-saffron/90" },
   band: { bg: "bg-band", text: "text-cream", accent: "text-gold", muted: "text-cream/70" },
 };
 
@@ -337,7 +339,40 @@ function Moments({ chapter }: { chapter: Chapter }) {
               ))}
             </div>
             <p className={cn("mt-10 font-serif text-6xl leading-none font-bold lg:hidden", tone.accent)}>{moment.mark}</p>
-            <h4 className="mt-6 font-serif text-3xl leading-tight font-bold sm:text-5xl lg:mt-10">{moment.title}</h4>
+            {moment.badge ? (
+              // A small badge that pops in as the moment reaches the middle of the screen.
+              <p
+                className={cn(
+                  "mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-current px-4 py-1.5 text-xs font-semibold tracking-[0.2em] uppercase transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none lg:mt-10",
+                  tone.accent,
+                  index === current ? "scale-100 opacity-100" : "motion-safe:scale-90 motion-safe:opacity-0",
+                )}
+              >
+                <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />
+                </svg>
+                {moment.badge}
+              </p>
+            ) : null}
+            <h4 className={cn("font-serif text-3xl leading-tight font-bold sm:text-5xl", moment.badge ? "mt-5" : "mt-6 lg:mt-10")}>
+              {moment.title}
+              {moment.highlight ? " " : null}
+              {moment.highlight ? (
+                // The name on its own line, larger, in the chapter's accent colour, with an underline
+                // that draws in from the left as the moment reaches the middle of the screen.
+                // (box-decoration-clone underlines each line on its own when the name wraps on phones.)
+                <span className={cn("mt-2 block text-[1.3em] leading-[1.15]", tone.accent)}>
+                  <span
+                    className={cn(
+                      "box-decoration-clone bg-[linear-gradient(currentColor,currentColor)] bg-bottom-left bg-no-repeat pb-1 transition-[background-size] delay-300 duration-1000 ease-out motion-reduce:transition-none",
+                      index === current ? "bg-[length:100%_3px]" : "bg-[length:0%_3px] motion-reduce:bg-[length:100%_3px]",
+                    )}
+                  >
+                    {moment.highlight}
+                  </span>
+                </span>
+              ) : null}
+            </h4>
             <p className={cn("mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl", tone.muted)}>{moment.text}</p>
           </li>
         ))}

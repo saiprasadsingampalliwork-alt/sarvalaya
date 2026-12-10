@@ -110,6 +110,7 @@ export function CartView({ lines }: { lines: readonly CartLine[] }) {
             summaryVisible && "pointer-events-none translate-y-full opacity-0",
           )}
           aria-hidden={summaryVisible || undefined}
+          data-bottom-bar
         >
           <div>
             <p className="text-xs tracking-[0.12em] text-cream/70 uppercase">Total</p>
@@ -208,7 +209,7 @@ function Summary({ ref, subtotal, itemCount }: { ref: React.Ref<HTMLElement>; su
     <section
       ref={ref}
       aria-labelledby="summary-title"
-      className="cart-enter rounded-[4px] bg-card p-7 text-ink shadow-[0_20px_50px_-30px_rgb(0_0_0/0.6)] sm:p-9"
+      className="cart-enter summary-panel rounded-[4px] bg-card p-7 text-ink shadow-[0_20px_50px_-30px_rgb(0_0_0/0.6)] sm:p-9"
       style={{ "--i": 1 } as CSSProperties}
     >
       <h2 id="summary-title" className="font-serif text-3xl font-bold">

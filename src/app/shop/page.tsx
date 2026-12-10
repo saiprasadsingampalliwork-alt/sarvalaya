@@ -11,7 +11,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import { findCategory, getCategoryTree, getFestivals, getShopFacets, getShopPage, SHOP_PAGE_SIZE } from "@/lib/catalog";
-import { hasActiveFilters, parseShopFilters, shopHref, type ShopFilters as ShopFiltersValue } from "@/lib/shop-params";
+import { countActiveFilters, hasActiveFilters, parseShopFilters, shopHref, type ShopFilters as ShopFiltersValue } from "@/lib/shop-params";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -81,7 +81,7 @@ async function ShopResults({
       ) : null}
       <SectionHeading as="h1" align="left" title={title} subtitle={subtitle} />
     <div className="mt-8 grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:gap-10 2xl:grid-cols-[18rem_minmax(0,1fr)]">
-      <FilterDrawer>
+      <FilterDrawer activeCount={countActiveFilters(filters)} total={total} clearHref="/shop">
         <ShopFilters filters={filters} facets={facets} idPrefix="drawer" />
       </FilterDrawer>
       <aside className="hidden lg:block" aria-label="Filters">

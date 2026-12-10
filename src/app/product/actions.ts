@@ -68,3 +68,46 @@ export async function submitPurchase(_previous: PurchaseState | null, formData: 
 
   return { ok: true, message: `${product.name} added to cart.` };
 }
+
+const stockAlertSchema = z.object({
+  slug: z.string().trim().min(1).max(120),
+  name: z.string().trim().max(120),
+  // Indian mobile numbers: 10 digits starting 6–9, with an optional +91 or 0 in front.
+  phone: z
+    .string()
+    .transform((value) => value.replace(/[\s-]/g, ""))
+    .pipe(z.string().regex(/^(?:\+91|0)?[6-9]\d{9}$/, "Please enter a 10-digit mobile number.")),
+});
+
+export type StockAlertState = { ok: boolean; message: string; phone?: string };
+
+/**
+ * "Tell me when it is back": saves a phone number against a sold-out piece for the family to
+ * call. Asking twice with the same number is fine (it is saved once).
+ */
+export async function requestStockAlert(_previous: StockAlertState | null, formData: FormData): Promise<StockAlertState> {
+  // A field people never see; bots that fill in every field are quietly ignored.
+  if (String(formData.get("website") ?? "") !== "") return { ok: true, message: "Thank you. We will call you when it is back." };
+
+  const parsed = stockAlertSchema.safeParse({
+    slug: formData.get("slug"),
+    name: String(formData.get("name") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check your number.", phone: String(formData.get("phone") ?? "") };
+  }
+
+  const product = await prisma.product.findFirst({ where: { slug: parsed.data.slug, isActive: true }, select: { id: true, name: true } });
+  if (!product) return { ok: false, message: "This piece is no longer offered." };
+
+  // Keep the last 10 digits, so +91 98…, 098… and 98… are the same number.
+  const phone = parsed.data.phone.slice(-10);
+  await prisma.stockAlert.upsert({
+    where: { productId_phone: { productId: product.id, phone } },
+    update: { name: parsed.data.name || undefined, notifiedAt: null },
+    create: { productId: product.id, phone, name: parsed.data.name || null },
+  });
+
+  return { ok: true, message: `Thank you. We will call you on the number ending ${phone.slice(-4)} when ${product.name} is back.` };
+}

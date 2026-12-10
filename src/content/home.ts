@@ -1,3 +1,56 @@
+/**
+ * Home page banner slides (up to 3; any beyond the third are not shown). Each has its own photo,
+ * small top line, heading (the `accent` words are coloured), text and buttons.
+ * The first slide is the client's homepage text from the "Sarvalaya – About Us" document; the other
+ * two reuse lines already on the site (the Featured Idols line and the About page's range). All three
+ * photos share one scene, so the banner feels like one set. Swap in the family's own lines when they
+ * send them.
+ */
+export type HeroSlide = {
+  eyebrow: string;
+  title: string;
+  accent?: string;
+  text: string;
+  image: string;
+  alt: string;
+  primary: { label: string; href: string };
+  secondary?: { label: string; href: string };
+};
+
+export const heroSlides: HeroSlide[] = [
+  {
+    eyebrow: "॥ SHREE GANESHAYA NAMAH ॥",
+    title: "Bring the Divine",
+    accent: "Home",
+    text:
+      "Sarvalaya brings you brass, copper and bronze pieces for every Telugu home: pooja sets, diyas, cookware, serveware, pelli sare items and thoughtful gifts. Part of the Rathod family business serving Vizag since 1977, trusted by 50,000+ customers, we offer real metal, clearly described, at the same price online and in our store.",
+    image: "/assets/hero-banner.jpg",
+    alt: "Polished brass Ganesha on a carved wooden stand beside a lit diya",
+    primary: { label: "Explore Idols", href: "/shop?category=god-idols" },
+    secondary: { label: "Pooja Essentials", href: "/shop?category=pooja-essentials" },
+  },
+  {
+    eyebrow: "DIVINE PRESENCE",
+    title: "Lord",
+    accent: "Shiva",
+    text: "Each murti is shaped, detailed and finished by hand, then blessed with care before it reaches you.",
+    image: "/assets/hero-banner-2.png",
+    alt: "Brass idol of a seated Lord Shiva with his trishul on a carved wooden stand, beside a lit diya and a brass pot of leaves",
+    primary: { label: "Shop Shiva", href: "/shop?deity=Shiva" },
+    secondary: { label: "All idols", href: "/shop?category=god-idols" },
+  },
+  {
+    eyebrow: "FOR THE HOME MANDIR",
+    title: "Lord",
+    accent: "Venkateswara",
+    text: "Brass pooja sets, thalis, diyas and deities for the home mandir.",
+    image: "/assets/hero-banner-3.png",
+    alt: "Brass idol of Lord Venkateswara in an arched frame on a carved wooden stand, with a lit diya, a bowl of red flowers and a bell",
+    primary: { label: "Shop Venkateswara", href: "/shop?deity=Venkateswara" },
+    secondary: { label: "Pooja Essentials", href: "/shop?category=pooja-essentials" },
+  },
+];
+
 export const deities = [
   { mark: "गं", name: "Ganesha", href: "/shop?deity=Ganesha" },
   { mark: "श्री", name: "Lakshmi", href: "/shop?deity=Lakshmi" },

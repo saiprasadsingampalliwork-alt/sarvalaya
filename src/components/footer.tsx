@@ -5,7 +5,6 @@ import { Container } from "@/components/ui/container";
 import { store, storeAddressLines } from "@/config/store";
 import { getMenu } from "@/lib/menu";
 
-
 export async function Footer() {
   const menu = await getMenu();
   const shopLinks = [...menu.categories, ...(menu.festivals.length > 0 ? [{ label: "Festivals", href: "/festivals" }] : [])];
@@ -32,6 +31,9 @@ export async function Footer() {
         </nav>
         <div className="flex min-w-0 flex-1 basis-[280px] flex-col">
           <h2 className="mb-1 text-base font-semibold text-gold">Contact</h2>
+          <Link href="/" className="inline-flex min-h-11 items-center text-cream hover:text-gold">
+            Home
+          </Link>
           <Link href="/about" className="inline-flex min-h-11 items-center text-cream hover:text-gold">
             About Us
           </Link>

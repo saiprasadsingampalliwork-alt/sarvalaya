@@ -70,7 +70,7 @@ async function OrderContents({ params }: OrderPageProps) {
         {pickup ? " to confirm the price and payment, and again when it is ready to collect." : " to confirm the price, delivery and payment before anything is packed."}
       </p>
 
-      <section aria-label="What you asked for" className="cart-enter mt-12 w-full rounded-[4px] bg-card p-7 text-left text-ink sm:p-9" style={{ "--i": 4 } as CSSProperties}>
+      <section aria-label="What you asked for" className="cart-enter summary-panel mt-12 w-full rounded-[4px] bg-card p-7 text-left text-ink sm:p-9" style={{ "--i": 4 } as CSSProperties}>
         <ul className="flex flex-col gap-4">
           {order.items.map((item) => {
             const image = item.product.images[0];

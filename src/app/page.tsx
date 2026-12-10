@@ -1,4 +1,3 @@
-// import Image from "next/image"; // used by the commented-out Om mandala in the hero
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrivalsCarousel } from "@/components/home/arrivals-carousel";
@@ -7,6 +6,7 @@ import { EssentialsShelf } from "@/components/home/essentials-shelf";
 import { FaqList } from "@/components/home/faq-list";
 import { FeaturedGrid, FeaturedGridSkeleton } from "@/components/home/featured-grid";
 import { GuidesMagazine } from "@/components/home/guides-magazine";
+import { HeroCarousel } from "@/components/home/hero-carousel";
 import { MaterialSwitcher } from "@/components/home/material-switcher";
 import { NewsletterForm } from "@/components/home/newsletter-form";
 import { OccasionTiles } from "@/components/home/occasion-tiles";
@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 // import { Chip } from "@/components/ui/chip"; // used by the commented-out "Shop by Budget" chips
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { /* budgets, */ deities, faqs, guides, materials, occasions, voices } from "@/content/home";
+import { /* budgets, */ deities, heroSlides, faqs, guides, materials, occasions, voices } from "@/content/home";
 // Used by the commented-out "Shop by Category" section below.
 // import { getCategoryTree } from "@/lib/catalog";
 // import { categoryHref } from "@/lib/shop-params";
@@ -64,50 +64,8 @@ async function CategoryTiles() {
 export default function HomePage() {
   return (
     <>
-      {/* Fills the first screen below the header (about 4.5rem tall), so the next sections only appear once you scroll. */}
-      <section className="home-hero flex min-h-[calc(100lvh-4.5rem)] items-center py-14 sm:py-20" aria-labelledby="hero-title">
-        <Container className="flex flex-wrap items-center gap-10">
-          <div className="flex min-w-0 flex-1 basis-[440px] flex-col gap-5">
-            {/* The hero is in view on load, so these play in sequence as the page opens. */}
-            <Reveal variant="left">
-              <p className="text-sm tracking-[0.2em] text-gold sm:tracking-[0.3em]">॥ SHREE GANESHAYA NAMAH ॥</p>
-            </Reveal>
-            <Reveal delay={120} variant="left">
-              <h1 id="hero-title" className="font-serif text-5xl leading-none font-bold text-cream sm:text-6xl lg:text-[4.25rem]">
-                Bring the Divine <span className="theme-accent">Home</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={260} variant="left">
-              {/* The client's homepage text, from the "Sarvalaya – About Us" document. */}
-              <p className="max-w-xl text-lg leading-relaxed text-cream">
-                Sarvalaya brings you brass, copper and bronze pieces for every Telugu home: pooja sets, diyas, cookware, serveware, pelli sare items
-                and thoughtful gifts. Part of the Rathod family business serving Vizag since 1977, trusted by 50,000+ customers, we offer real
-                metal, clearly described, at the same price online and in our store.
-              </p>
-            </Reveal>
-            <Reveal delay={400} variant="left" className="mt-1 flex flex-wrap gap-3.5">
-              <Button href="/shop?category=god-idols">Explore Idols</Button>
-              <Button href="/shop?category=pooja-essentials" variant="outline">
-                Pooja Essentials
-              </Button>
-            </Reveal>
-          </div>
-          {/* Om mandala beside the hero text: switched off to see the hero without it. Uncomment to bring it back.
-          <Reveal delay={300} variant="scale" className="flex min-w-0 flex-1 basis-[340px] justify-center">
-            <div className="flex w-full justify-center" aria-hidden="true">
-              <Image
-                src="/assets/mandala.svg"
-                alt=""
-                width={420}
-                height={420}
-                priority
-                className="h-auto w-full max-w-[420px] motion-safe:animate-[float_8s_ease-in-out_infinite]"
-              />
-            </div>
-          </Reveal>
-          */}
-        </Container>
-      </section>
+      {/* Banner of up to three slides (photo, text, buttons); fills the first screen below the header. */}
+      <HeroCarousel slides={heroSlides} />
 
       {/* "Shop by Category" tiles: switched off, the header already lists the categories.
       <section className="pt-16 sm:pt-20" aria-labelledby="categories-title">
@@ -169,7 +127,7 @@ export default function HomePage() {
         </Container>
       </Band>
 
-      <section id="materials" className="bg-cream py-20 text-ink sm:py-24" aria-labelledby="materials-title">
+      <section id="materials" className="bg-paper py-20 text-ink sm:py-24" aria-labelledby="materials-title">
         <Container>
           <SectionHeading
             reveal

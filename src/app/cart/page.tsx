@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getCartLines } from "@/lib/cart";
 import { getNewestProducts, getProductsByBadge } from "@/lib/catalog";
+import { RecentlyViewed } from "@/components/saved/recently-viewed";
 import { CartView, type CartLine } from "./cart-view";
 
 export const metadata = {
@@ -40,7 +41,12 @@ async function CartContents() {
     image: line.product.images[0] ? { url: line.product.images[0].url, alt: line.product.images[0].alt } : null,
   }));
 
-  return <CartView lines={view} />;
+  return (
+    <>
+      <CartView lines={view} />
+      <RecentlyViewed exclude={view.map((line) => line.slug)} className="mt-20 border-t border-line pt-14" />
+    </>
+  );
 }
 
 /** An empty cart: a diya sketch that draws itself in, a way back to the shop, and three popular pieces. */
@@ -78,6 +84,7 @@ async function EmptyCart() {
           </ul>
         </section>
       ) : null}
+      <RecentlyViewed className="mt-20 border-t border-line pt-14" />
     </div>
   );
 }

@@ -5,7 +5,12 @@ import { notFound } from "next/navigation";
 import { Gallery } from "@/components/product/gallery";
 import { ProductInfo, ProductPromises, ProductSpecs } from "@/components/product/product-details";
 import { PurchasePanel } from "@/components/product/purchase-panel";
+import { BackInStock } from "@/components/product/back-in-stock";
 import { Reviews } from "@/components/product/reviews";
+import { ShareProduct } from "@/components/product/share-product";
+import { RecentlyViewed, TrackRecentlyViewed } from "@/components/saved/recently-viewed";
+import { WishlistButton } from "@/components/saved/wishlist-button";
+import { absoluteUrl } from "@/config/site";
 import { Stars } from "@/components/ui/stars";
 import { ProductCard } from "@/components/shop/product-card";
 import { Badge } from "@/components/ui/badge";
@@ -32,11 +37,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return {
     title: product.name,
     description: product.description,
-    openGraph: {
-      title: product.name,
-      description: product.description,
-      images: product.images[0] ? [{ url: product.images[0].url, alt: product.images[0].alt }] : [],
-    },
+    // The preview picture comes from ./opengraph-image.tsx (photo, name and price).
+    openGraph: { type: "website", siteName: "Sarvalaya", title: product.name, description: product.description },
   };
 }
 
@@ -56,6 +58,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <Container className="pt-6 pb-10 sm:pt-8 sm:pb-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(product)).replace(/</g, "\\u003c") }} />
+      <TrackRecentlyViewed slug={product.slug} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-cream">
         <ol className="flex flex-wrap items-center gap-x-2">
           <li>
@@ -119,6 +123,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
             ]}
           />
           <PurchasePanel slug={product.slug} stock={product.stock} />
+          {state === "sold-out" ? <BackInStock slug={product.slug} name={product.name} /> : null}
+          <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-1 border-t border-line pt-4">
+            <WishlistButton slug={product.slug} name={product.name} variant="inline" />
+            <ShareProduct url={absoluteUrl(`/product/${product.slug}`)} name={product.name} />
+          </div>
           <ProductPromises items={productPromises()} />
           <ProductInfo description={product.description} care={careParagraphs} delivery={deliveryParagraphs()} />
         </div>
@@ -139,8 +148,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </ul>
         </section>
       ) : null}
+      <RecentlyViewed exclude={[product.slug, ...related.map((item) => item.slug)]} className="mt-20 border-t border-line pt-14" />
     </Container>
   );
+}
+
+/** The Shop › category › subcategory trail, for Google to show in place of the address. */
+function breadcrumbJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>) {
+  const crumbs = [
+    { name: "Shop", url: absoluteUrl("/shop") },
+    ...[product.category.parent, product.category].flatMap((crumb) => (crumb ? [{ name: crumb.name, url: absoluteUrl(categoryHref(crumb.slug)) }] : [])),
+    { name: product.name, url: absoluteUrl(`/product/${product.slug}`) },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: crumb.url })),
+  };
 }
 
 async function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>) {

@@ -8,6 +8,8 @@ type CommonProps = {
   variant?: Variant;
   className?: string;
   children: ReactNode;
+  /** The button's action is running: it can't be pressed again and shows a turning ring. */
+  busy?: boolean;
 };
 
 type ButtonAsButton = CommonProps &
@@ -30,7 +32,7 @@ function buttonClass(variant: Variant, className?: string) {
   );
 }
 
-export function Button({ variant = "primary", className, children, ...rest }: ButtonAsButton | ButtonAsLink) {
+export function Button({ variant = "primary", className, children, busy, ...rest }: ButtonAsButton | ButtonAsLink) {
   const classes = buttonClass(variant, className);
 
   if ("href" in rest && rest.href !== undefined) {
@@ -41,8 +43,9 @@ export function Button({ variant = "primary", className, children, ...rest }: Bu
     );
   }
 
+  const { disabled, ...buttonProps } = rest as ComponentPropsWithoutRef<"button">;
   return (
-    <button type="button" className={classes} {...rest}>
+    <button type="button" className={classes} {...buttonProps} disabled={disabled || busy} aria-busy={busy || undefined}>
       {children}
     </button>
   );

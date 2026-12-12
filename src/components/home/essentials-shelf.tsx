@@ -2,11 +2,12 @@ import Link from "next/link";
 import { HomeProductCard } from "@/components/home/home-product-card";
 import { LineIcon } from "@/components/line-icon";
 import { Reveal } from "@/components/motion/reveal";
-import { getHomeShelf } from "@/lib/catalog";
+import { getSectionProducts } from "@/lib/home-content";
+import type { ProductPick } from "@/lib/home-sections";
 
 /** Pooja Essentials: four larger cards and a "View all" tile in the fifth place. */
-export async function EssentialsShelf({ category, href, label }: { category: string; href: string; label: string }) {
-  const products = await getHomeShelf([category], 0, 4);
+export async function EssentialsShelf({ pick, href, label }: { pick: ProductPick; href: string; label: string }) {
+  const products = await getSectionProducts(pick);
   if (products.length === 0) {
     return <p className="mt-11 text-center text-cream">The shop has no pieces in this collection yet.</p>;
   }

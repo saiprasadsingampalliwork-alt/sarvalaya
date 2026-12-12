@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
-import { requestStockAlert, type StockAlertState } from "@/app/product/actions";
+import { requestStockAlert, type StockAlertState } from "@/app/(store)/product/actions";
 
 /** Shown on a sold-out piece: leave a phone number and the family calls when it is back. */
 export function BackInStock({ slug, name }: { slug: string; name: string }) {
@@ -28,7 +28,7 @@ export function BackInStock({ slug, name }: { slug: string; name: string }) {
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <label className="flex flex-1 flex-col gap-2 text-sm font-semibold text-cream">
           Name (optional)
-          <input name="name" autoComplete="name" maxLength={120} className="min-h-12 w-full border border-line bg-card px-4 text-base text-ink outline-offset-2 focus:outline-2 focus:outline-gold" />
+          <input name="name" autoComplete="name" maxLength={120} className="field min-h-12 w-full px-4 text-base" />
         </label>
         <label className="flex flex-1 flex-col gap-2 text-sm font-semibold text-cream">
           Mobile number
@@ -41,7 +41,7 @@ export function BackInStock({ slug, name }: { slug: string; name: string }) {
             defaultValue={state?.phone}
             aria-invalid={state && !state.ok ? true : undefined}
             aria-describedby={state && !state.ok ? `${id}-error` : undefined}
-            className="min-h-12 w-full border border-line bg-card px-4 text-base text-ink outline-offset-2 focus:outline-2 focus:outline-gold aria-invalid:border-saffron"
+            className="field min-h-12 w-full px-4 text-base"
           />
         </label>
       </div>
@@ -53,6 +53,7 @@ export function BackInStock({ slug, name }: { slug: string; name: string }) {
       <button
         type="submit"
         disabled={pending}
+        aria-busy={pending || undefined}
         className="brand-fill mt-4 inline-flex min-h-11 items-center justify-center rounded-[2px] border border-saffron bg-saffron px-6 font-semibold tracking-[0.04em] text-on-saffron hover:border-gold hover:bg-gold hover:text-ground disabled:opacity-60"
       >
         {pending ? "Saving…" : "Notify me"}

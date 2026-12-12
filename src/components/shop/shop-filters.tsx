@@ -133,7 +133,7 @@ function PriceInput({ id, name, label, value }: { id: string; name: string; labe
         inputMode="numeric"
         defaultValue={value ?? ""}
         placeholder="₹"
-        className="min-h-11 w-full border border-line bg-ground/60 px-3 text-cream placeholder:text-cream/50 focus:border-gold"
+        className="field min-h-11 w-full px-3"
       />
     </label>
   );

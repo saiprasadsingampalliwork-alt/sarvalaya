@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { subscribeNewsletter, type NewsletterState } from "@/app/newsletter/actions";
+import { subscribeNewsletter, type NewsletterState } from "@/app/(store)/newsletter/actions";
 import { Button } from "@/components/ui/button";
 
 export function NewsletterForm() {
@@ -20,10 +20,10 @@ export function NewsletterForm() {
         autoComplete="email"
         required
         aria-invalid={state?.ok === false}
-        className="min-h-12 w-full max-w-sm flex-1 border border-line bg-card px-4 text-base text-ink"
+        className="field min-h-12 w-full max-w-sm flex-1 px-4 text-base"
       />
-      <Button type="submit" disabled={pending}>
-        Subscribe
+      <Button type="submit" busy={pending}>
+        {pending ? "Subscribing…" : "Subscribe"}
       </Button>
       <p className="w-full text-[15px] text-cream" role="status" aria-live="polite">
         {state?.message ?? ""}

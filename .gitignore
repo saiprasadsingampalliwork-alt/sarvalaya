@@ -46,3 +46,6 @@ next-env.d.ts
 
 # client documents (kept local, the repo is public)
 /docs/
+
+# Photos uploaded from the staff panel in local development
+/public/uploads/

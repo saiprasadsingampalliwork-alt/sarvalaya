@@ -1,4 +1,4 @@
-import type { SketchName } from "@/app/about/sketches";
+import type { SketchName } from "@/app/(store)/about/sketches";
 
 /**
  * Words and photos for the About page, from the client's "Sarvalaya – About Us" document.

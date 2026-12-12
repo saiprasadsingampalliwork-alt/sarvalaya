@@ -192,7 +192,7 @@ export function HeaderSearch() {
                     aria-controls={listId}
                     aria-autocomplete="list"
                     aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
-                    className="h-13 w-full rounded-[2px] border border-gold/60 bg-band pr-4 pl-12 text-lg text-cream placeholder:text-cream/50 focus:border-gold focus:outline-none"
+                    className="field h-13 w-full rounded-[2px] pr-4 pl-12 text-lg"
                   />
                   {loading ? <span className="search-spinner absolute top-1/2 right-4 size-4 -translate-y-1/2 rounded-full border-2 border-gold/30 border-t-gold" aria-hidden="true" /> : null}
                 </div>

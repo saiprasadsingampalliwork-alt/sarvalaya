@@ -2,11 +2,11 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { Wordmark } from "@/components/wordmark";
 import { Container } from "@/components/ui/container";
-import { store, storeAddressLines } from "@/config/store";
+import { addressLines, getSettings, telFromDisplay } from "@/lib/settings";
 import { getMenu } from "@/lib/menu";
 
 export async function Footer() {
-  const menu = await getMenu();
+  const [menu, { store }] = await Promise.all([getMenu(), getSettings()]);
   const shopLinks = [...menu.categories, ...(menu.festivals.length > 0 ? [{ label: "Festivals", href: "/festivals" }] : [])];
 
   return (
@@ -41,13 +41,17 @@ export async function Footer() {
             Contact
           </Link>
           <address className="mt-2 flex flex-col gap-1.5 text-cream not-italic">
-            <a href={`mailto:${store.email}`} className="inline-flex min-h-11 items-center hover:text-gold">
-              {store.email}
-            </a>
-            <a href={`tel:${store.phone.tel}`} className="inline-flex min-h-11 items-center hover:text-gold">
-              {store.phone.display}
-            </a>
-            {storeAddressLines().map((line) => (
+            {store.email ? (
+              <a href={`mailto:${store.email}`} className="inline-flex min-h-11 items-center hover:text-gold">
+                {store.email}
+              </a>
+            ) : null}
+            {store.phone ? (
+              <a href={`tel:${telFromDisplay(store.phone)}`} className="inline-flex min-h-11 items-center hover:text-gold">
+                {store.phone}
+              </a>
+            ) : null}
+            {addressLines(store).map((line) => (
               <span key={line}>{line}</span>
             ))}
           </address>

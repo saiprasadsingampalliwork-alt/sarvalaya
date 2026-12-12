@@ -1,4 +1,5 @@
 import { prisma } from "../src/lib/prisma";
+import { syncProductSummary } from "../src/lib/variants";
 
 type SeedCategory = {
   slug: string;
@@ -418,7 +419,18 @@ async function main() {
       create: { slug: product.slug, ...fields, festivals: { connect: festivalLinks } },
     });
 
-    await prisma.productImage.deleteMany({ where: { productId: saved.id } });
+    // Every product sells in at least one size. Sizes the family added in the staff panel are
+    // kept; a product without any gets one from the values above.
+    const sizes = await prisma.productVariant.count({ where: { productId: saved.id } });
+    if (sizes === 0) {
+      await prisma.productVariant.create({
+        data: { productId: saved.id, sizeLabel: product.sizeLabel ?? "One size", pricePaise, mrpPaise: pricePaise + 100, stock: 10 },
+      });
+    } else {
+      await syncProductSummary(prisma, saved.id);
+    }
+
+    await prisma.productImage.deleteMany({ where: { productId: saved.id, variantId: null } });
     if (product.image) {
       await prisma.productImage.create({
         data: {

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 type Guide = { title: string; text: string };
 
 /** Pooja Guides as a magazine spread: the first guide large with a photo, the rest as a numbered list. */
-export function GuidesMagazine({ guides, image }: { guides: readonly Guide[]; image: { url: string; alt: string } }) {
+export function GuidesMagazine({ guides, image }: { guides: readonly Guide[]; image: { url: string; alt: string; focus?: string } }) {
   const [lead, ...rest] = guides;
   if (!lead) return null;
 
@@ -18,6 +18,7 @@ export function GuidesMagazine({ guides, image }: { guides: readonly Guide[]; im
               src={image.url}
               alt={image.alt}
               fill
+              style={image.focus ? { objectPosition: image.focus } : undefined}
               sizes="(max-width: 1024px) 100vw, 55vw"
               className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/lead:scale-105"
             />

@@ -1,10 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect } from "react";
-import { submitPurchase, type PurchaseState } from "@/app/product/actions";
+import { submitPurchase, type PurchaseState } from "@/app/(store)/product/actions";
 import { useToast } from "@/components/ui/toast";
 
-export function AddToCartButton({ slug, name, stock }: { slug: string; name: string; stock: number }) {
+/** Quick add from a card. A piece in several sizes opens its page instead, to pick the size. */
+export function AddToCartButton({ slug, name, stock, sizes = 1 }: { slug: string; name: string; stock: number; sizes?: number }) {
+  if (sizes > 1 && stock > 0) {
+    return (
+      <Link
+        href={`/product/${slug}`}
+        aria-label={`Choose a size of ${name}`}
+        title="Choose a size"
+        className="brand-fill inline-flex size-11 items-center justify-center rounded-full bg-saffron text-on-saffron"
+      >
+        <CartIcon />
+      </Link>
+    );
+  }
+  return <QuickAdd slug={slug} name={name} stock={stock} />;
+}
+
+function QuickAdd({ slug, name, stock }: { slug: string; name: string; stock: number }) {
   const [state, action, pending] = useActionState(submitPurchase, null as PurchaseState | null);
   const added = state?.ok === true;
   const { showToast } = useToast();
@@ -22,8 +40,9 @@ export function AddToCartButton({ slug, name, stock }: { slug: string; name: str
       <button
         type="submit"
         disabled={stock <= 0 || pending}
-        aria-label={stock <= 0 ? `${name} is sold out` : added ? `${name} added to cart` : `Add ${name} to cart`}
-        className="brand-fill inline-flex size-11 items-center justify-center rounded-full bg-saffron text-on-saffron disabled:cursor-not-allowed disabled:opacity-60"
+        aria-busy={pending || undefined}
+        aria-label={stock <= 0 ? `${name} is sold out` : pending ? `Adding ${name} to cart` : added ? `${name} added to cart` : `Add ${name} to cart`}
+        className="busy-icon brand-fill inline-flex size-11 items-center justify-center rounded-full bg-saffron text-on-saffron disabled:cursor-not-allowed disabled:opacity-60"
       >
         {added ? <CheckIcon /> : <CartIcon />}
       </button>

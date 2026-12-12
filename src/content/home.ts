@@ -13,6 +13,8 @@ export type HeroSlide = {
   text: string;
   image: string;
   alt: string;
+  /** Where the photo's subject is ("50% 30%"); the right side of the photo shows when unset. */
+  focus?: string;
   primary: { label: string; href: string };
   secondary?: { label: string; href: string };
 };

@@ -1,8 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "sarvalaya-theme";
+/**
+ * The shop and the staff panel each keep their own look in the browser, so a staff member can
+ * work in one look without changing how the shop appears to them. The names must match the
+ * start-up script in app/layout.tsx.
+ */
+export type ThemeArea = "shop" | "staff";
+const STORAGE_KEYS: Record<ThemeArea, string> = { shop: "sarvalaya-theme", staff: "sarvalaya-staff-theme" };
 const THEME_EVENT = "sarvalaya-theme-change";
 
 // The second theme is sandalwood & gold. Gold & purple is switched off for now: to bring it
@@ -36,7 +42,23 @@ function subscribe(onStoreChange: () => void) {
 const SWITCHING_CLASS = "theme-switching";
 let switchingTimer: number | undefined;
 
-function applyTheme(theme: Palette) {
+/** Puts a look on the page, with no animation and without saving it. */
+function showTheme(theme: Palette) {
+  if (theme === ALTERNATE) document.documentElement.dataset.theme = ALTERNATE;
+  else delete document.documentElement.dataset.theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", barColour[theme]);
+  window.dispatchEvent(new Event(THEME_EVENT));
+}
+
+function savedTheme(area: ThemeArea): Palette {
+  try {
+    return localStorage.getItem(STORAGE_KEYS[area]) === ALTERNATE ? ALTERNATE : "burgundy";
+  } catch {
+    return "burgundy";
+  }
+}
+
+function applyTheme(theme: Palette, area: ThemeArea) {
   // Only a tap animates the icons, never a page load.
   const root = document.documentElement;
   root.classList.remove(SWITCHING_CLASS);
@@ -45,16 +67,23 @@ function applyTheme(theme: Palette) {
   window.clearTimeout(switchingTimer);
   switchingTimer = window.setTimeout(() => root.classList.remove(SWITCHING_CLASS), 700);
 
-  if (theme === ALTERNATE) document.documentElement.dataset.theme = ALTERNATE;
-  else delete document.documentElement.dataset.theme;
-
-  localStorage.setItem(STORAGE_KEY, theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", barColour[theme]);
-  window.dispatchEvent(new Event(THEME_EVENT));
+  try {
+    localStorage.setItem(STORAGE_KEYS[area], theme);
+  } catch {
+    // Private browsing can refuse storage; the look still changes for this visit.
+  }
+  showTheme(theme);
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ area = "shop" }: { area?: ThemeArea }) {
   const theme = useSyncExternalStore(subscribe, readTheme, () => "burgundy" as const);
+
+  // Moving between the shop and the staff panel without a full page load keeps the other area's
+  // look on <html>, so put this area's saved look back.
+  useEffect(() => {
+    const wanted = savedTheme(area);
+    if (readTheme() !== wanted) showTheme(wanted);
+  }, [area]);
   const alternate = theme === ALTERNATE;
 
   return (
@@ -66,7 +95,7 @@ export function ThemeToggle() {
       title={alternate ? "Light (sandalwood) look: switch to dark" : "Dark (maroon) look: switch to light"}
       // aria-label={alternate ? "Gold and purple theme" : "Gold and burgundy theme"}
       // title={alternate ? "Gold & purple" : "Gold & burgundy"}
-      onClick={() => applyTheme(alternate ? "burgundy" : ALTERNATE)}
+      onClick={() => applyTheme(alternate ? "burgundy" : ALTERNATE, area)}
       className="group inline-flex h-11 shrink-0 items-center rounded-full"
     >
       {/* A day/night switch: the moon side is the dark maroon look, the sun side the light sandalwood one. */}

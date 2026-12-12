@@ -29,7 +29,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <div className="lg:hidden">
-            <ThemeToggle />
+            <ThemeToggle area="staff" />
           </div>
         </div>
         <Suspense fallback={<PanelNavLinks pathname={null} counts={{}} />}>
@@ -67,7 +67,7 @@ async function SignedIn() {
     <div className="flex flex-col gap-4 border-t border-line pt-5">
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs text-cream/60">Theme</span>
-        <ThemeToggle />
+        <ThemeToggle area="staff" />
       </div>
       <Link href="/admin/account" className="flex items-center gap-3 rounded-[4px] hover:text-gold">
         <span className="flex size-9 items-center justify-center rounded-full bg-gold font-semibold text-ground">{staff.name.slice(0, 1).toUpperCase()}</span>

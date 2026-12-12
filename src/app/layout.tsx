@@ -44,9 +44,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-full flex-col bg-ground font-sans text-base text-cream">
         <Script id="sarvalaya-theme" strategy="beforeInteractive">
           {/* Applies the saved theme before the page is drawn, so it never flashes burgundy first.
+              The staff panel (/admin) keeps its own choice, apart from the shop's.
               Gold & purple (switched off): "purple" with bar colour "#1f0b30" in place of
               "sandalwood" and "#ecd3a6" below. */}
-          {`(function(){document.documentElement.classList.add("js");try{if(localStorage.getItem("sarvalaya-theme")==="sandalwood"){document.documentElement.setAttribute("data-theme","sandalwood");var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#ecd3a6");}}catch(e){}})();`}
+          {`(function(){document.documentElement.classList.add("js");try{var key=(location.pathname+"/").indexOf("/admin/")===0?"sarvalaya-staff-theme":"sarvalaya-theme";if(localStorage.getItem(key)==="sandalwood"){document.documentElement.setAttribute("data-theme","sandalwood");var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#ecd3a6");}}catch(e){}})();`}
         </Script>
         <SubmitGuard />
         <ToastProvider>{children}</ToastProvider>

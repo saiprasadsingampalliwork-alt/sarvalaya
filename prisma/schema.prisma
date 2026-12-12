@@ -450,3 +450,25 @@ model Coupon {
   isActive      Boolean      @default(true)
   createdAt     DateTime     @default(now())
 }
+
+/// A message sent from the Contact page. Staff call or write back, then mark it handled.
+model ContactMessage {
+  id          String    @id @default(cuid())
+  name        String
+  /// 10-digit Indian mobile.
+  phone       String
+  email       String?
+  /// order | piece | bulk | other
+  topic       String
+  orderNumber String?
+  message     String
+  /// The signed-in customer who sent it, if any.
+  customerId  String?
+  createdAt   DateTime  @default(now())
+  handledAt   DateTime?
+  /// Name of the staff member who marked it handled.
+  handledBy   String?
+
+  @@index([handledAt, createdAt])
+  @@index([phone, createdAt])
+}

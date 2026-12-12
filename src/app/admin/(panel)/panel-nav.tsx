@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./icons";
 
-export type NavCounts = Partial<Record<"orders" | "callbacks" | "lowStock", number>>;
+export type NavCounts = Partial<Record<"orders" | "messages" | "callbacks" | "lowStock", number>>;
 
 type NavLink = { href: string; label: string; icon: IconName; count?: keyof NavCounts };
 
@@ -16,6 +16,7 @@ const groups: { title: string | null; links: NavLink[] }[] = [
     title: "Sales",
     links: [
       { href: "/admin/orders", label: "Orders", icon: "orders", count: "orders" },
+      { href: "/admin/messages", label: "Messages", icon: "messages", count: "messages" },
       { href: "/admin/customers", label: "Customers", icon: "customers" },
       { href: "/admin/discounts", label: "Discount codes", icon: "discounts" },
     ],

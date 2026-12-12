@@ -48,16 +48,17 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
   );
 }
 
-/** Orders to call, call-backs ready and low stock, shown as badges in the navigation. */
+/** Orders to call, unhandled messages, call-backs ready and low stock, shown as badges in the navigation. */
 async function NavWithCounts() {
   await requireStaff();
   const { business } = await readSettings();
-  const [orders, callbacks, lowStock] = await Promise.all([
+  const [orders, messages, callbacks, lowStock] = await Promise.all([
     prisma.order.count({ where: { status: { in: ["COD_PENDING", "PAID"] } } }),
+    prisma.contactMessage.count({ where: { handledAt: null } }),
     prisma.stockAlert.count({ where: { notifiedAt: null, product: { isActive: true, stock: { gt: 0 } } } }),
     prisma.product.count({ where: { isActive: true, variants: { some: { stock: { lte: business.lowStockThreshold } } } } }),
   ]);
-  return <PanelNav counts={{ orders, callbacks, lowStock }} />;
+  return <PanelNav counts={{ orders, messages, callbacks, lowStock }} />;
 }
 
 async function SignedIn() {

@@ -139,6 +139,9 @@ html[data-theme="sandalwood"] .back-to-top {
   --color-on-saffron: var(--on-saffron);
   --font-sans: var(--font-mukta), Arial, sans-serif;
   --font-serif: var(--font-cormorant), var(--font-mukta), Georgia, serif;
+  /* Cormorant's numbers are "old-style" by default: the 1 looks like a small I and 4, 7 and 9 dip
+     below the line. Standard-height ("lining") numbers read clearly in prices. */
+  --font-serif--font-feature-settings: "lnum" 1;
 }
 
 html {
@@ -626,11 +629,92 @@ body {
 }
 
 /* html[data-theme="purple"] .theme-switch-thumb {
-  transform: translateX(1.5rem);
+  transform: translateX(28px);
 } */
 
 html[data-theme="sandalwood"] .theme-switch-thumb {
-  transform: translateX(1.5rem);
+  transform: translateX(28px);
+}
+html[data-theme="sandalwood"] .theme-switch-moon,
+html:not([data-theme="sandalwood"]) .theme-switch-sun {
+  display: none;
+}
+
+/* The sun and moon on the switch's track: dull while not chosen, a little brighter on hover as a hint. */
+.theme-track-icon {
+  opacity: 0.4;
+  transition: opacity 200ms ease;
+}
+.group:hover .theme-track-icon {
+  opacity: 0.75;
+}
+
+/* On a tap (html.theme-switching, set for a moment by the switch): the chosen icon brightens up in
+   the knob (the sun turns as it rises, the moon swings in) with a soft glow, and the one left
+   behind on the track dims down. */
+html.theme-switching .theme-switch-sun {
+  animation: theme-sun-in 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+html.theme-switching .theme-switch-moon {
+  animation: theme-moon-in 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+html.theme-switching .theme-switch-thumb {
+  animation: theme-knob-glow 650ms ease-out;
+}
+html.theme-switching[data-theme="sandalwood"] .theme-track-moon,
+html.theme-switching:not([data-theme="sandalwood"]) .theme-track-sun {
+  animation: theme-icon-dim 600ms ease-out;
+}
+@keyframes theme-sun-in {
+  from {
+    opacity: 0.3;
+    transform: rotate(-120deg) scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: rotate(10deg) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes theme-moon-in {
+  from {
+    opacity: 0.3;
+    transform: rotate(60deg) scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes theme-knob-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+@keyframes theme-icon-dim {
+  from {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  to {
+    opacity: 0.4;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching :is(.theme-switch-sun, .theme-switch-moon, .theme-track-icon) {
+    animation: none;
+  }
 }
 
 .theme-accent {
@@ -752,5 +836,96 @@ html[data-theme="sandalwood"] .theme-switch-thumb {
 @media (prefers-reduced-motion: no-preference) {
   .wishlist-pop {
     animation: wishlist-pop 360ms ease-out;
+  }
+}
+
+/* Text fields on the page background: a faint tint of the text colour rather than a bright cream
+   box, so forms sit quietly in the dark themes (and in sandalwood, where "cream" is the dark text). */
+@utility field {
+  border: 1px solid color-mix(in oklab, var(--cream) 24%, transparent);
+  background: color-mix(in oklab, var(--cream) 6%, transparent);
+  color: var(--cream);
+  caret-color: var(--gold);
+  transition: border-color 150ms, background-color 150ms;
+
+  &::placeholder {
+    color: color-mix(in oklab, var(--cream) 45%, transparent);
+  }
+  &:hover {
+    border-color: color-mix(in oklab, var(--cream) 38%, transparent);
+  }
+  &:focus,
+  &:focus-within {
+    border-color: var(--gold);
+    background: color-mix(in oklab, var(--cream) 9%, transparent);
+    /* With the border, a clear 2px gold edge for keyboard users. */
+    box-shadow: 0 0 0 1px var(--gold);
+    outline: none;
+  }
+  &[aria-invalid="true"],
+  &:has([aria-invalid="true"]) {
+    border-color: var(--saffron);
+  }
+  /* Browsers paint autofilled fields pale yellow or blue; keep them in the theme. */
+  &:autofill,
+  & :autofill {
+    -webkit-text-fill-color: var(--cream);
+    box-shadow: 0 0 0 1000px color-mix(in oklab, var(--cream) 6%, var(--ground)) inset;
+  }
+}
+
+/* A button whose action is running: aria-busy="true" (with disabled, so it can't be pressed
+   again) shows a turning ring before its label and a "working" cursor, and stays clearly visible
+   rather than looking switched off. */
+[aria-busy="true"] {
+  cursor: progress !important;
+}
+button[aria-busy="true"]:disabled {
+  opacity: 0.85;
+}
+button[aria-busy="true"]::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5em;
+  vertical-align: -0.15em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: busy-spin 0.7s linear infinite;
+}
+/* Icon-only buttons swap the icon for the ring. */
+button.busy-icon[aria-busy="true"]::before {
+  margin-right: 0;
+}
+button.busy-icon[aria-busy="true"] > svg {
+  display: none;
+}
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy="true"]::before {
+    animation-duration: 2s;
+  }
+}
+/* The same ring on its own, e.g. beside a quantity that is being saved. */
+.busy-ring {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: busy-spin 0.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .busy-ring {
+    animation-duration: 2s;
   }
 }

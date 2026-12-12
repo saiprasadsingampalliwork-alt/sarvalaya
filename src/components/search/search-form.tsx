@@ -21,7 +21,7 @@ export function SearchForm({ defaultValue, className, id = "search-page-q" }: { 
           maxLength={80}
           autoComplete="off"
           enterKeyHint="search"
-          className="h-12 w-full rounded-l-[2px] border border-r-0 border-line bg-band pr-3 pl-12 text-cream placeholder:text-cream/50 focus:border-gold focus:outline-none"
+          className="field h-12 w-full rounded-l-[2px] pr-3 pl-12"
         />
       </span>
       <button type="submit" className="brand-fill h-12 rounded-r-[2px] border border-saffron bg-saffron px-5 font-semibold tracking-[0.04em] text-on-saffron hover:border-gold hover:bg-gold hover:text-ground">

@@ -1,18 +1,21 @@
 import Image from "next/image";
+import { focusStyle } from "@/lib/photo-guides";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/home/add-to-cart-button";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
-import { getHomeShelf } from "@/lib/catalog";
 import { formatINR } from "@/lib/format-inr";
+import { getSectionProducts } from "@/lib/home-content";
+import type { ProductPick } from "@/lib/home-sections";
+import { hasPriceRange } from "@/lib/variants";
 
 /**
  * Complete Mandir Sets as wide cards, two per row: photo on one side, details on the other.
  * TODO_CONFIRM: a "what's inside" list needs a contents field on the product; until then the
  * card shows the description and the piece's facts.
  */
-export async function SetCards({ categories, take = 4 }: { categories: string[]; take?: number }) {
-  const products = await getHomeShelf(categories, 0, take);
+export async function SetCards({ pick }: { pick: ProductPick }) {
+  const products = await getSectionProducts(pick);
   if (products.length === 0) {
     return <p className="mt-11 text-center text-cream">The shop has no sets yet.</p>;
   }
@@ -37,6 +40,7 @@ export async function SetCards({ categories, take = 4 }: { categories: string[];
                       src={image.url}
                       alt={image.alt}
                       fill
+                      style={focusStyle(image.focus)}
                       className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/set:scale-105"
                       sizes="(max-width: 768px) 100vw, 25vw"
                     />
@@ -62,8 +66,11 @@ export async function SetCards({ categories, take = 4 }: { categories: string[];
                     </dl>
                   ) : null}
                   <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-                    <p className="font-serif text-3xl leading-none font-bold text-price">{formatINR(product.pricePaise)}</p>
-                    <AddToCartButton slug={product.slug} name={product.name} stock={product.stock} />
+                    <p className="font-serif text-3xl leading-none font-bold text-price">
+                      {hasPriceRange(product.variants) ? <span className="mr-1 font-sans text-sm font-normal">From</span> : null}
+                      {formatINR(product.pricePaise)}
+                    </p>
+                    <AddToCartButton slug={product.slug} name={product.name} stock={product.stock} sizes={product.variants.length} />
                   </div>
                 </div>
               </article>

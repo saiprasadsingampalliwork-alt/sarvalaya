@@ -2,10 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Cormorant_Garamond, Mukta } from "next/font/google";
 import Script from "next/script";
-import { BackToTop } from "@/components/back-to-top";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { PullToRefresh } from "@/components/pull-to-refresh";
+import { SubmitGuard } from "@/components/submit-guard";
 import { ToastProvider } from "@/components/ui/toast";
 import { siteUrl } from "@/config/site";
 import "./globals.css";
@@ -51,23 +48,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               "sandalwood" and "#ecd3a6" below. */}
           {`(function(){document.documentElement.classList.add("js");try{if(localStorage.getItem("sarvalaya-theme")==="sandalwood"){document.documentElement.setAttribute("data-theme","sandalwood");var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#ecd3a6");}}catch(e){}})();`}
         </Script>
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:bg-gold focus:px-3.5 focus:py-2 focus:font-semibold focus:text-ground"
-        >
-          Skip to content
-        </a>
-        <ToastProvider>
-          <PullToRefresh />
-          <Header />
-          {/* overflow-x: clip stops content that slides in from the side (reveal animations) from
-              widening the page on phones; unlike hidden it keeps sticky and pinned sections working. */}
-          <main id="main" className="flex-1 overflow-x-clip">
-            {children}
-          </main>
-          <Footer />
-          <BackToTop />
-        </ToastProvider>
+        <SubmitGuard />
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

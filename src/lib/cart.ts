@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { getCustomer } from "@/lib/account/session";
 import { prisma } from "@/lib/prisma";
 
 export const CART_SESSION_COOKIE = "sarvalaya_cart";
@@ -52,22 +53,36 @@ export async function getCartLines() {
       items: {
         include: {
           product: {
-            include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
+            include: { images: { where: { variantId: null }, orderBy: { sortOrder: "asc" }, take: 1 }, _count: { select: { variants: true } } },
           },
+          variant: { include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } } },
         },
         orderBy: { id: "asc" },
       },
     },
   });
 
-  return cart?.items ?? [];
+  // Price and stock are the chosen size's; the size is named only when the piece has several.
+  return (cart?.items ?? []).map((item) => ({
+    ...item,
+    size: item.product._count.variants > 1 ? item.variant.sizeLabel : null,
+    unitPricePaise: item.variant.pricePaise,
+    stock: item.variant.stock,
+    image: item.variant.images[0] ?? item.product.images[0] ?? null,
+  }));
 }
 
 /** An order request for its thank-you page, but only in the browser that placed it. */
+/**
+ * An order this visitor may see: the one just placed in this browser, or any order of the
+ * signed-in customer's.
+ */
 export async function getOwnOrder(number: string) {
-  if ((await cookies()).get(LAST_ORDER_COOKIE)?.value !== number) return null;
-  return prisma.order.findUnique({
-    where: { number },
+  const placedHere = (await cookies()).get(LAST_ORDER_COOKIE)?.value === number;
+  const customer = placedHere ? null : await getCustomer();
+  if (!placedHere && !customer) return null;
+  return prisma.order.findFirst({
+    where: { number, ...(placedHere ? {} : { customerId: customer!.id }) },
     include: {
       items: {
         orderBy: { id: "asc" },

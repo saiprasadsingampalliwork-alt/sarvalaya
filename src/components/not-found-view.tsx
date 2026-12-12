@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Sketch } from "@/app/about/sketches";
+import { Sketch } from "@/app/(store)/about/sketches";
 import { SearchForm } from "@/components/search/search-form";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";

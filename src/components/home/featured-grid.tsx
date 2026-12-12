@@ -1,14 +1,18 @@
 import { HomeProductCard } from "@/components/home/home-product-card";
 import { Reveal } from "@/components/motion/reveal";
-import { getHomeShelf } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
+import { getSectionProducts } from "@/lib/home-content";
+import type { ProductPick } from "@/lib/home-sections";
 
 /**
  * Featured Idols: one large card (2×2) and four small cards beside it on desktop.
  * On smaller screens it becomes a 2-column grid with the large card full width.
+ *
+ * Shows the pieces picked in the staff panel (Homepage › Featured Idols) first, topped up from
+ * the chosen categories when fewer than five are picked.
  */
-export async function FeaturedGrid({ categories }: { categories: string[] }) {
-  const products = await getHomeShelf(categories, 0, 5);
+export async function FeaturedGrid({ pick }: { pick: ProductPick }) {
+  const products = await getSectionProducts(pick, 5);
   if (products.length === 0) {
     return <p className="mt-11 text-center text-cream">The shop has no pieces in this collection yet.</p>;
   }

@@ -124,6 +124,7 @@ export function HeroCarousel({ slides: allSlides }: { slides: HeroSlide[] }) {
                   src={slide.image}
                   alt={slide.alt}
                   fill
+                  style={slide.focus ? { objectPosition: slide.focus } : undefined}
                   priority={index === 0}
                   // The other slides load straight away too, so their photo is ready when they come up.
                   loading={index === 0 ? undefined : "eager"}

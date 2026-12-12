@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { AccountMenuLink } from "@/components/account-link";
 import { MobileMenuSections } from "@/components/category-menu";
 import { WishlistMenuLink } from "@/components/saved/wishlist-link";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -61,6 +62,7 @@ export function MobileNav({ menu }: { menu: Menu }) {
           <MobileMenuSections menu={menu} onNavigate={() => setOpen(false)} />
           <div className="mt-3 border-t border-line pt-3">
             <WishlistMenuLink onNavigate={() => setOpen(false)} />
+            <AccountMenuLink onNavigate={() => setOpen(false)} />
             <NavLinks orientation="column" only={["/about", "/contact"]} />
           </div>
           {/* Phones only: the header has no room for the theme switch there. */}

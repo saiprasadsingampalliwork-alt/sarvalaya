@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { AccountLink } from "@/components/account-link";
 import { BrandMark } from "@/components/brand-mark";
 import { CartBadge } from "@/components/cart-badge";
 import { PrimaryNav } from "@/components/category-menu";
@@ -10,6 +11,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { Container } from "@/components/ui/container";
 import { getMenu } from "@/lib/menu";
+import { getSettings } from "@/lib/settings";
 
 const tagline = "One stop shop for all your spiritual needs";
 const desktopLinks = [
@@ -20,15 +22,23 @@ const desktopLinks = [
 ];
 
 export async function Header() {
-  const menu = await getMenu();
+  const [menu, { announcement }] = await Promise.all([getMenu(), getSettings()]);
+  const showAnnouncement = announcement.enabled && announcement.text.trim() !== "";
 
   return (
     <header className="relative z-30 border-b border-line bg-ground">
-      {/* Announcement bar: switched off for now. Uncomment to show it again.
-      <p className="bg-gold px-4 py-2.5 text-center text-sm font-medium tracking-[0.08em] text-ground">
-        ॥ Free blessed pooja kumkum with every idol order ॥
-      </p>
-      */}
+      {/* Announcement bar: switched on, worded and linked in the staff panel (Homepage). */}
+      {showAnnouncement ? (
+        <p className="bg-gold px-4 py-2.5 text-center text-sm font-medium tracking-[0.08em] text-ground">
+          {announcement.href ? (
+            <Link href={announcement.href} className="underline-offset-4 hover:underline">
+              {announcement.text}
+            </Link>
+          ) : (
+            announcement.text
+          )}
+        </p>
+      ) : null}
       {/* relative: the Shop panel spans the width of this container. */}
       <Container className="relative">
         <div className="flex min-h-[4.5rem] items-stretch justify-between gap-3 sm:min-h-20 sm:gap-6">
@@ -51,9 +61,10 @@ export async function Header() {
                 <ThemeToggle />
               </span>
               <HeaderSearch />
-              {/* On phones the wishlist is in the menu. */}
+              {/* On phones the wishlist and account are in the menu. */}
               <span className="hidden sm:contents">
                 <WishlistLink />
+                <AccountLink />
               </span>
               <CartBadge />
               <Suspense fallback={<MenuButtonFallback />}>

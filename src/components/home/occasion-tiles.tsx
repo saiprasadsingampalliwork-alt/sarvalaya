@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/cn";
 
-type Occasion = { title: string; text: string; image: string; alt: string; href: string };
+type Occasion = { title: string; text: string; image: string; alt: string; href: string; /** CSS object-position, e.g. "50% 30%". */ focus?: string };
 
 /**
  * Shop by Occasion as mixed-size tiles: the first two wide on top, the rest smaller below.
@@ -29,6 +29,7 @@ export function OccasionTiles({ occasions }: { occasions: readonly Occasion[] })
                     src={occasion.image}
                     alt={occasion.alt}
                     fill
+                    style={occasion.focus ? { objectPosition: occasion.focus } : undefined}
                     className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/tile:scale-105"
                     sizes={wide ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 1024px) 50vw, 33vw"}
                   />

@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { business } from "@/config/business";
 import { prisma } from "@/lib/prisma";
+import { ONE_SIZE } from "@/lib/variants";
 import type { ShopFilters, ShopSort } from "@/lib/shop-params";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -12,9 +13,12 @@ export const SHOP_PAGE_SIZE = 12;
 
 const productCardSelect = {
   images: {
-    orderBy: { sortOrder: "asc" as const },
+    // General photos of the piece first, before photos of one particular size.
+    orderBy: [{ variantId: { sort: "asc" as const, nulls: "first" as const } }, { sortOrder: "asc" as const }],
     take: 1,
   },
+  // Enough to show "From ₹…" and to send multi-size pieces to their page to pick a size.
+  variants: { select: { pricePaise: true }, orderBy: { sortOrder: "asc" as const } },
 } satisfies Prisma.ProductInclude;
 
 export type ProductCard = Prisma.ProductGetPayload<{ include: typeof productCardSelect }>;
@@ -50,7 +54,7 @@ export function productWhere(filters: ShopFilters): Prisma.ProductWhereInput {
   if (filters.festival) where.festivals = { some: { slug: filters.festival, isActive: true } };
   if (filters.deity) where.deity = { contains: filters.deity, mode: "insensitive" };
   if (filters.material) where.material = { equals: filters.material, mode: "insensitive" };
-  if (filters.size) where.sizeLabel = { equals: filters.size, mode: "insensitive" };
+  if (filters.size) where.variants = { some: { sizeLabel: { equals: filters.size, mode: "insensitive" } } };
 
   if (filters.min != null || filters.max != null) {
     where.pricePaise = {
@@ -104,13 +108,13 @@ export async function getHomeShelf(categorySlugs: string[], skip = 0, take = 5) 
 export async function getShopFacets(filters: ShopFilters) {
   const rows = await prisma.product.findMany({
     where: productWhere({ category: filters.category, festival: filters.festival, sort: "featured", page: 1 }),
-    select: { deity: true, material: true, sizeLabel: true },
+    select: { deity: true, material: true, variants: { select: { sizeLabel: true } } },
   });
 
   return {
     deities: uniqueSorted(rows.map((row) => row.deity)),
     materials: uniqueSorted(rows.map((row) => row.material)),
-    sizes: uniqueSorted(rows.map((row) => row.sizeLabel)),
+    sizes: uniqueSorted(rows.flatMap((row) => row.variants.map((variant) => variant.sizeLabel)).filter((label) => label !== ONE_SIZE)),
   };
 }
 
@@ -119,6 +123,7 @@ export async function getProductBySlug(slug: string) {
     where: { slug, isActive: true },
     include: {
       images: { orderBy: { sortOrder: "asc" } },
+      variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
       category: { select: { slug: true, name: true, parent: { select: { slug: true, name: true } } } },
     },
   });
@@ -173,7 +178,7 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
   });
 }
 
-export type FestivalItem = { slug: string; name: string; description: string | null; imageUrl: string | null };
+export type FestivalItem = { slug: string; name: string; description: string | null; imageUrl: string | null; imageFocus: string | null };
 
 export async function getFestivals(): Promise<FestivalItem[]> {
   "use cache";
@@ -183,7 +188,7 @@ export async function getFestivals(): Promise<FestivalItem[]> {
   return prisma.festival.findMany({
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: { slug: true, name: true, description: true, imageUrl: true },
+    select: { slug: true, name: true, description: true, imageUrl: true, imageFocus: true },
   });
 }
 

@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { focusStyle } from "@/lib/photo-guides";
 import { useRef, useState } from "react";
 import { Lightbox } from "@/components/product/lightbox";
 import { cn } from "@/lib/cn";
 
-type GalleryImage = { url: string; alt: string };
+type GalleryImage = { url: string; alt: string; focus?: string | null };
 
 export function Gallery({ images, name }: { images: GalleryImage[]; name: string }) {
   const [index, setIndex] = useState(0);
@@ -52,6 +53,7 @@ export function Gallery({ images, name }: { images: GalleryImage[]; name: string
             alt={current.alt}
             fill
             priority
+            style={focusStyle(current.focus)}
             className="object-cover"
             sizes="(max-width: 1024px) 100vw, 50vw"
           />
@@ -84,7 +86,7 @@ export function Gallery({ images, name }: { images: GalleryImage[]; name: string
                 onClick={() => setIndex(imageIndex)}
                 className={cn("size-16 overflow-hidden border", imageIndex === index ? "border-gold" : "border-line")}
               >
-                <Image src={image.url} alt="" width={64} height={64} className="size-full object-cover" />
+                <Image src={image.url} alt="" width={64} height={64} style={focusStyle(image.focus)} className="size-full object-cover" />
               </button>
             </li>
           ))}

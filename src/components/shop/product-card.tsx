@@ -1,7 +1,9 @@
 import Image from "next/image";
+import { focusStyle } from "@/lib/photo-guides";
 import Link from "next/link";
 import { stockLabel, stockState, type ProductCard } from "@/lib/catalog";
 import { formatINR } from "@/lib/format-inr";
+import { hasPriceRange } from "@/lib/variants";
 import { Badge } from "@/components/ui/badge";
 import { CardRating } from "@/components/ui/card-rating";
 import { AddToCartButton } from "@/components/home/add-to-cart-button";
@@ -18,7 +20,7 @@ export function ProductCard({ product }: { product: ProductCard }) {
       <Link href={`/product/${product.slug}`} className="block" aria-label={image?.alt ?? product.name}>
         {image ? (
           <span className="relative block aspect-square">
-            <Image src={image.url} alt={image.alt} fill className="object-cover" sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 280px" />
+            <Image src={image.url} alt={image.alt} fill style={focusStyle(image.focus)} className="object-cover" sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 280px" />
           </span>
         ) : (
           <span className="flex aspect-square items-center justify-center bg-band font-serif text-4xl text-gold">{product.name.slice(0, 1)}</span>
@@ -38,10 +40,13 @@ export function ProductCard({ product }: { product: ProductCard }) {
         {/* Price and stock, with a quick add to cart that skips opening the product. */}
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-2">
-            <p className="font-serif text-2xl leading-none font-bold text-price">{formatINR(product.pricePaise)}</p>
+            <p className="font-serif text-2xl leading-none font-bold text-price">
+              {hasPriceRange(product.variants) ? <span className="mr-1 font-sans text-sm font-normal">From</span> : null}
+              {formatINR(product.pricePaise)}
+            </p>
             <p className="text-sm text-ink">{stockLabel(product.stock)}</p>
           </div>
-          <AddToCartButton slug={product.slug} name={product.name} stock={product.stock} />
+          <AddToCartButton slug={product.slug} name={product.name} stock={product.stock} sizes={product.variants.length} />
         </div>
       </div>
     </article>

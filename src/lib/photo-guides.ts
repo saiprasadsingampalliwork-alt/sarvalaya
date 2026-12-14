@@ -80,6 +80,26 @@ export const photoGuides = {
     tip: "A calm scene with the subject in the middle.",
     frames: [{ label: "Photo", ratio: 16 / 9 }],
   },
+  // Shop by Festival on the home page: round photos, the name underneath.
+  festivalCircle: {
+    ratio: 1,
+    shape: "square (1:1)",
+    size: "800 × 800 px",
+    minWidth: 400,
+    maxSide: 1200,
+    tip: "Centre the subject: the photo is cut to a circle, so the corners don’t show.",
+    frames: [{ label: "Circle", ratio: 1 }],
+  },
+  // Shop by Category on the home page: upright cards, the name under the photo.
+  categoryTile: {
+    ratio: 4 / 5,
+    shape: "upright (4:5)",
+    size: "1000 × 1250 px",
+    minWidth: 600,
+    maxSide: 1400,
+    tip: "Fill the frame with the piece, centred. The card is small, so a clear, close photo reads best.",
+    frames: [{ label: "Card", ratio: 4 / 5 }],
+  },
   // Category and festival tiles: short tiles with the name over the bottom.
   collection: {
     ratio: 4 / 3,

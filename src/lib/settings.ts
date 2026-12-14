@@ -86,18 +86,23 @@ const announcementDefaults: AnnouncementSettings = {
 // Home page: which sections show, and in what order (the hero is always first)
 
 export const homeSectionLabels = {
+  categories: "Shop by Category",
   "featured-idols": "Featured Idols",
   arrivals: "New Arrivals & Best Sellers",
-  occasions: "Shop by Occasion",
+  festivals: "Shop by Festival",
   materials: "Crafted in Sacred Materials",
   essentials: "Pooja Essentials",
   sets: "Complete Mandir Sets",
   mantra: "Today’s mantra",
   deities: "Shop by deity strip",
   guides: "Pooja Guides",
-  voices: "Voices of Devotees",
+  // Voices of Devotees: switched off. To bring it back, uncomment this line and the "voices"
+  // entries in home-sections.ts and home-section.tsx.
+  // voices: "Voices of Devotees",
   faq: "Questions, Answered",
-  festival: "Festival banner",
+  // Festival banner: switched off. To bring it back, uncomment this line and the "festival"
+  // entries in home-sections.ts and home-section.tsx.
+  // festival: "Festival banner",
   newsletter: "Newsletter sign-up",
 } as const;
 export type HomeSectionKey = keyof typeof homeSectionLabels;
@@ -150,7 +155,11 @@ const homeDefaults = {
   showSampleReviews: true,
 };
 
-/** Keeps saved sections whose kind still exists, in their saved order, and adds any missing originals at the end. */
+/**
+ * Keeps saved sections whose kind still exists, in their saved order. A kind added since the last
+ * save gets its original in its usual place: before the next kind in the default order that the
+ * page already has (or at the end).
+ */
 function normaliseHome(value: z.infer<typeof homeSchema>): HomeSettings {
   const sections: HomeSection[] = [];
   const ids = new Set<string>();
@@ -165,7 +174,14 @@ function normaliseHome(value: z.infer<typeof homeSchema>): HomeSettings {
     void _legacy;
     sections.push({ ...rest, id, type: type as HomeSectionKey });
   }
-  for (const type of homeSectionKeys) if (!ids.has(type)) sections.push(originalSection(type));
+  homeSectionKeys.forEach((type, index) => {
+    if (ids.has(type)) return;
+    const later = new Set<string>(homeSectionKeys.slice(index + 1));
+    const before = sections.findIndex((section) => section.id === section.type && later.has(section.type));
+    if (before === -1) sections.push(originalSection(type));
+    else sections.splice(before, 0, originalSection(type));
+    ids.add(type);
+  });
   return { sections, showSampleReviews: value.showSampleReviews };
 }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { LineIcon } from "@/components/line-icon";
 import { CtaLink, HeadingText, IconBadge, MenuItemLink } from "@/components/ui/menu-link";
 import { isActivePath } from "@/config/nav";
@@ -14,11 +14,15 @@ const linkClass = "inline-flex min-h-11 items-center text-[15px] tracking-[0.04e
 /**
  * Desktop navigation in one row: Shop (a full-width panel of every category and its
  * subcategories), Festivals (a list), About and Contact. Panels open on hover, or with the
- * arrow button for keyboard and touch users.
+ * arrow button for keyboard and touch users. Choosing a link closes the panel at once, even
+ * while the pointer is still over it.
  */
 export function PrimaryNav({ menu }: { menu: Menu }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<"shop" | "festivals" | null>(null);
+  // A panel just used to pick a link stays shut until the pointer leaves it, so hovering
+  // doesn't hold it open over the page that was chosen.
+  const [dismissed, setDismissed] = useState<"shop" | "festivals" | null>(null);
   const [openPath, setOpenPath] = useState(pathname);
   const rootRef = useRef<HTMLUListElement>(null);
   const shopPanelId = useId();
@@ -50,16 +54,38 @@ export function PrimaryNav({ menu }: { menu: Menu }) {
     };
   }, [open]);
 
+  function closeOnLink(name: "shop" | "festivals") {
+    return (event: MouseEvent<HTMLDivElement>) => {
+      if (!(event.target as Element).closest("a")) return;
+      setOpen(null);
+      setDismissed(name);
+    };
+  }
+
+  function leave(name: "shop" | "festivals") {
+    if (open === name) setOpen(null);
+    if (dismissed === name) setDismissed(null);
+  }
+
   const shopActive = isActivePath(pathname, "/shop") || isActivePath(pathname, "/product");
 
   return (
     <ul ref={rootRef} className="flex h-full items-stretch gap-x-5 xl:gap-x-8">
-      <li className="group flex items-center" onMouseLeave={() => open === "shop" && setOpen(null)}>
+      <li className="group flex items-center" onMouseLeave={() => leave("shop")}>
         <Link href="/shop" aria-current={shopActive ? "page" : undefined} className={cn(linkClass, shopActive ? "text-gold" : "text-cream hover:text-gold")}>
           Shop
         </Link>
-        <ToggleButton name="shop" label="Shop categories" open={open === "shop"} panelId={shopPanelId} onToggle={setOpen} />
-        <Panel id={shopPanelId} open={open === "shop"} className="inset-x-0">
+        <ToggleButton
+          name="shop"
+          label="Shop categories"
+          open={open === "shop"}
+          panelId={shopPanelId}
+          onToggle={(value) => {
+            setDismissed(null);
+            setOpen(value);
+          }}
+        />
+        <Panel id={shopPanelId} open={open === "shop"} dismissed={dismissed === "shop"} onClick={closeOnLink("shop")} className="inset-x-0">
           <div className="grid gap-x-10 gap-y-6 px-8 py-7" style={{ gridTemplateColumns: `repeat(${Math.max(menu.categories.length, 1)}, minmax(0, 1fr))` }}>
             {menu.categories.map((category) => (
               <div key={category.href}>
@@ -79,12 +105,21 @@ export function PrimaryNav({ menu }: { menu: Menu }) {
         </Panel>
       </li>
       {menu.festivals.length > 0 ? (
-        <li className="group relative flex items-center" onMouseLeave={() => open === "festivals" && setOpen(null)}>
+        <li className="group relative flex items-center" onMouseLeave={() => leave("festivals")}>
           <NavLink href="/festivals" pathname={pathname}>
             Festivals
           </NavLink>
-          <ToggleButton name="festivals" label="Festival list" open={open === "festivals"} panelId={festivalPanelId} onToggle={setOpen} />
-          <Panel id={festivalPanelId} open={open === "festivals"} className="right-0 w-[30rem]">
+          <ToggleButton
+            name="festivals"
+            label="Festival list"
+            open={open === "festivals"}
+            panelId={festivalPanelId}
+            onToggle={(value) => {
+              setDismissed(null);
+              setOpen(value);
+            }}
+          />
+          <Panel id={festivalPanelId} open={open === "festivals"} dismissed={dismissed === "festivals"} onClick={closeOnLink("festivals")} className="right-0 w-[30rem]">
             <div className="px-6 py-4">
               <MenuList items={menu.festivals} columns />
             </div>
@@ -145,9 +180,28 @@ function ToggleButton({
   );
 }
 
-function Panel({ id, open, className, children }: { id: string; open: boolean; className?: string; children: ReactNode }) {
+function Panel({
+  id,
+  open,
+  dismissed,
+  onClick,
+  className,
+  children,
+}: {
+  id: string;
+  open: boolean;
+  dismissed: boolean;
+  onClick: (event: MouseEvent<HTMLDivElement>) => void;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div id={id} className={cn("absolute top-full z-40 border border-line bg-ground/75 shadow-xl backdrop-blur-md", open ? "block" : "hidden group-hover:block", className)}>
+    // The click only closes the panel after a link inside it is chosen; the links do the navigating.
+    <div
+      id={id}
+      onClick={onClick}
+      className={cn("absolute top-full z-40 border border-line bg-ground/75 shadow-xl backdrop-blur-md", open ? "block" : dismissed ? "hidden" : "hidden group-hover:block", className)}
+    >
       {children}
     </div>
   );

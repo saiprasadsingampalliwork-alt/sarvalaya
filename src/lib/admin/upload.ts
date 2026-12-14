@@ -33,8 +33,18 @@ export async function storePhoto(file: File, folder: "hero" | "home" | "products
   const name = `${folder}/${Date.now().toString(36)}-${randomBytes(4).toString("hex")}.${types[file.type]}`;
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(name, file, { access: "public", contentType: file.type });
-    return blob.url;
+    try {
+      const blob = await put(name, file, { access: "public", contentType: file.type });
+      return blob.url;
+    } catch (error) {
+      // Shown to staff as a message on the form instead of breaking the page; the cause goes to the server log.
+      console.error("[upload] Vercel Blob refused the photo:", error);
+      const message = error instanceof Error ? error.message : "";
+      if (/private access|private store/i.test(message)) {
+        throw new UploadError("Photo storage is set to private, so shop photos can’t be shown. Connect a Vercel Blob store with public access, then try again.");
+      }
+      throw new UploadError("The photo couldn’t be saved just now. Please try again in a moment.");
+    }
   }
   if (process.env.NODE_ENV === "production") {
     throw new UploadError("Photo storage isn’t connected yet. Connect a Vercel Blob store to the project, then try again.");

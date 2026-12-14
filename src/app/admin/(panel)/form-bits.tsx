@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/cn";
 import { useBusy } from "@/lib/use-busy";
@@ -177,12 +177,17 @@ export function PhotoField({
   );
 }
 
-/** A file input for several photos at once, with the size advice and a check of each file. */
+/** A file input for several photos at once, with a preview of each, the size advice and a check of each file. */
 export function MultiPhotoInput({ name = "photos", guide, className }: { name?: string; guide: PhotoGuide; className?: string }) {
   const [warnings, setWarnings] = useState<string[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [previews, setPreviews] = useState<{ url: string; name: string }[]>([]);
   const adviceId = `${name}-advice`;
+
+  // Free the browser's copies of the previous previews when they are replaced or the field goes.
+  useEffect(() => () => previews.forEach((preview) => URL.revokeObjectURL(preview.url)), [previews]);
+
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <input
@@ -196,12 +201,28 @@ export function MultiPhotoInput({ name = "photos", guide, className }: { name?: 
           setBusy(true);
           const { files, notes: madeSmaller } = await shrinkInput(event.currentTarget, guide.maxSide);
           setBusy(false);
+          setPreviews(files.map((file) => ({ url: URL.createObjectURL(file), name: file.name })));
           setNotes(madeSmaller);
           const checks = await Promise.all(files.map(async (file) => (await checkPhoto(file, guide)).map((warning) => `${file.name}: ${warning}`)));
           setWarnings(checks.flat());
         }}
         className="max-w-full text-xs text-cream/80 file:mr-3 file:rounded-[2px] file:border file:border-gold file:bg-transparent file:px-3 file:py-1.5 file:text-gold"
       />
+      {previews.length ? (
+        <ul aria-label={`${previews.length} ${previews.length === 1 ? "photo" : "photos"} chosen`} className="mt-1 flex flex-wrap justify-start gap-2">
+          {previews.map((preview) => (
+            <li key={preview.url} className="w-24">
+              <span style={{ aspectRatio: guide.ratio }} className="block overflow-hidden rounded-[3px] border border-line bg-band/60">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file */}
+                <img src={preview.url} alt={`Preview of ${preview.name}`} className="size-full object-cover" />
+              </span>
+              <span className="mt-1 block truncate text-[11px] text-cream/65" title={preview.name}>
+                {preview.name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <PhotoAdvice id={adviceId} guide={guide} warnings={warnings} notes={notes} busy={busy} />
     </div>
   );

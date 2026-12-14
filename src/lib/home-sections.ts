@@ -1,4 +1,5 @@
-import { deities, faqs, guides, materials, occasions, voices } from "@/content/home";
+// `voices` is used by the commented-out Voices of Devotees section.
+import { categoryTiles, deities, faqs, festivalCircles, guides, materials /* , voices */ } from "@/content/home";
 import { cleanFocus, type PhotoGuideKey } from "@/lib/photo-guides";
 import type { HomeSectionKey } from "@/lib/settings";
 
@@ -6,7 +7,7 @@ import type { HomeSectionKey } from "@/lib/settings";
  * What each home page section shows, as edited in the staff panel (Homepage › a section › Edit).
  *
  * Every section has the same shape: single `fields` (heading, button…), an optional list of
- * `items` (occasions, questions…) and, for product sections, which `products` show. The specs
+ * `items` (festivals, questions…) and, for product sections, which `products` show. The specs
  * below describe the fields so one editor can handle every section; the defaults are the
  * wording the site shipped with (content/home.ts), used until a section is saved.
  *
@@ -73,6 +74,24 @@ const link = (label = "Link"): FieldSpec => ({ key: "href", label, kind: "link",
 // ---------------------------------------------------------------------------------------------
 
 export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
+  categories: {
+    intro: "A grid of upright photo cards, six to a row on computers, each opening a part of the shop.",
+    fields: [{ ...title, hint: "Shown centred in spaced capitals, e.g. SHOP BY CATEGORY." }],
+    list: {
+      title: "Cards",
+      item: "card",
+      min: 2,
+      max: 18,
+      hint: "Six cards fill a row on computers, three on tablets and two on phones, so multiples of six look tidiest.",
+      fields: [
+        { key: "name", label: "Name", kind: "text", max: 30, required: true },
+        { key: "line", label: "Short line under the name (optional)", kind: "text", max: 40, hint: "e.g. an offer, “Under ₹999”, or what’s inside." },
+        { ...image, photo: "categoryTile" },
+        { ...imageAlt, key: "alt" },
+        link("Opens"),
+      ],
+    },
+  },
   "featured-idols": {
     intro: "A large card and four smaller ones. Pick the pieces to lead with; the chosen categories fill any empty places.",
     fields: [eyebrow, title, subtitle, buttonLabel, buttonHref],
@@ -88,20 +107,20 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
     ],
     products: { hint: "When fewer pieces carry the BEST SELLER badge, the second tab is topped up from these categories. The first tab is topped up with the newest pieces.", picked: false, minCount: 4, maxCount: 20 },
   },
-  occasions: {
-    intro: "Photo tiles that each open a part of the shop.",
-    fields: [eyebrow, title],
+  festivals: {
+    intro: "Round festival photos with the name underneath, each opening that festival’s pieces. Rows are centred, so any number looks tidy.",
+    fields: [eyebrow, { ...title, hint: "Shown centred in spaced capitals, e.g. SHOP BY FESTIVAL." }],
     list: {
-      title: "Occasions",
-      item: "occasion",
+      title: "Festivals",
+      item: "festival",
       min: 1,
-      max: 8,
+      max: 18,
       fields: [
-        { key: "title", label: "Name", kind: "text", max: 40, required: true },
-        { key: "text", label: "Line under the name", kind: "text", max: 120 },
-        { ...image, photo: "occasion" },
+        { key: "title", label: "Name", kind: "text", max: 30, required: true },
+        { key: "text", label: "Short line under the name (optional)", kind: "text", max: 40, hint: "e.g. the month, or an offer." },
+        { ...image, photo: "festivalCircle" },
         { ...imageAlt, key: "alt" },
-        link("Opens"),
+        { ...link("Opens"), placeholder: "/shop?festival=diwali" },
       ],
     },
   },
@@ -170,6 +189,7 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
       ],
     },
   },
+  /* Voices of Devotees: switched off (see homeSectionLabels in settings.ts).
   voices: {
     intro: "Customer quotes that slide past one by one.",
     fields: [title, subtitle],
@@ -185,6 +205,7 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
       ],
     },
   },
+  */
   faq: {
     intro: "Questions that open to show the answer.",
     fields: [title],
@@ -199,10 +220,12 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
       ],
     },
   },
+  /* Festival banner: switched off (see homeSectionLabels in settings.ts).
   festival: {
     intro: "A coloured banner pointing to the festival collections.",
     fields: [eyebrow, title, { ...subtitle, label: "Text (optional)" }, buttonLabel, { ...buttonHref, placeholder: "/festivals" }],
   },
+  */
   newsletter: {
     intro: "The email sign-up box.",
     fields: [title, subtitle],
@@ -215,6 +238,7 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
 const asItems = <T extends object>(rows: readonly T[]) => rows.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, String(value ?? "")])));
 
 export const defaultHomeContent: Record<HomeSectionKey, SectionContent> = {
+  categories: { fields: { title: "Shop by Category" }, items: asItems(categoryTiles), products: null },
   "featured-idols": {
     fields: {
       eyebrow: "DIVINE PRESENCE",
@@ -231,9 +255,9 @@ export const defaultHomeContent: Record<HomeSectionKey, SectionContent> = {
     items: [],
     products: { categories: ["god-idols"], picked: [], count: 10 },
   },
-  occasions: {
-    fields: { eyebrow: "FOR EVERY BLESSED MOMENT", title: "Shop by Occasion" },
-    items: asItems(occasions),
+  festivals: {
+    fields: { eyebrow: "FOR EVERY BLESSED MOMENT", title: "Shop by Festival" },
+    items: asItems(festivalCircles),
     products: null,
   },
   materials: {
@@ -289,12 +313,15 @@ export const defaultHomeContent: Record<HomeSectionKey, SectionContent> = {
     items: asItems(guides),
     products: null,
   },
+  /* Voices of Devotees: switched off (see homeSectionLabels in settings.ts).
   voices: {
     fields: { title: "Voices of Devotees", subtitle: "Words from families who worship with us." },
     items: asItems(voices),
     products: null,
   },
+  */
   faq: { fields: { title: "Questions, Answered" }, items: asItems(faqs), products: null },
+  /* Festival banner: switched off (see homeSectionLabels in settings.ts).
   festival: {
     fields: {
       eyebrow: "FESTIVAL COLLECTION",
@@ -306,6 +333,7 @@ export const defaultHomeContent: Record<HomeSectionKey, SectionContent> = {
     items: [],
     products: null,
   },
+  */
   newsletter: {
     fields: { title: "Receive Daily Blessings", subtitle: "Festival dates, new arrivals and a thought for your morning pooja, in your inbox." },
     items: [],

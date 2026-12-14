@@ -6,6 +6,8 @@ import { cn } from "@/lib/cn";
 type Occasion = { title: string; text: string; image: string; alt: string; href: string; /** CSS object-position, e.g. "50% 30%". */ focus?: string };
 
 /**
+ * Not on the home page at the moment: Shop by Festival (festival-circles.tsx) took its place.
+ *
  * Shop by Occasion as mixed-size tiles: the first two wide on top, the rest smaller below.
  * On phones the first tile is full width and the rest sit two to a row.
  */

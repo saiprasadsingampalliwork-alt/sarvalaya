@@ -66,6 +66,43 @@ export const deities = [
   { mark: "सै", name: "Sai Baba", href: "/shop?deity=Sai%20Baba" },
 ] as const;
 
+/**
+ * Shop by Category tiles (the grid after the hero). TODO_CONFIRM: names follow the shop's
+ * categories; the short lines and photo choices are ours, until the client confirms or sends photos.
+ */
+export const categoryTiles = [
+  { name: "Brass Idols", line: "Hand-finished murtis", image: "/assets/ganesha.jpg", alt: "Polished brass idol of seated Lord Ganesha", href: "/shop?category=brass-idols" },
+  { name: "Idol Sets", line: "Families of deities", image: "/assets/shiva-parivar-set.jpg", alt: "Brass Shiva Parivar idol set", href: "/shop?category=idol-sets" },
+  { name: "Temple Idols", line: "For large mandirs", image: "/assets/venkateswara.jpg", alt: "Brass idol of Lord Venkateswara in an arched frame", href: "/shop?category=large-temple-idols" },
+  { name: "Krishna Idols", line: "Bal Gopal to Radha Krishna", image: "/assets/krishna.jpg", alt: "Brass idol of Lord Krishna playing the flute", href: "/shop?deity=Krishna" },
+  { name: "Diyas & Lamps", line: "For every aarti", image: "/assets/brass-diyas.jpg", alt: "Polished brass standing diyas with lotus bases", href: "/shop?category=diyas-lamps" },
+  { name: "Pooja Thali", line: "Complete aarti plates", image: "/assets/pooja-thali.jpg", alt: "Brass pooja thali with a diya, bell and kumkum bowls", href: "/shop?category=pooja-thali" },
+  { name: "Bells & Shankh", line: "Sacred sounds", image: "/assets/brass-bell.jpg", alt: "Polished brass temple bell with an ornate handle", href: "/shop?category=bells-shankh" },
+  { name: "Incense & Dhoop", line: "Agarbatti and sambrani", image: "/assets/incense-dhoop.jpg", alt: "Incense sticks and dhoop cones in a brass holder", href: "/shop?category=incense-dhoop" },
+  { name: "Pujan Kits", line: "Everything for a pooja", image: "/assets/pooja-set.jpg", alt: "Brass pooja set with a kalash, diya and bowls", href: "/shop?category=pujan-kits" },
+  { name: "Mandir Accessories", line: "Shrine essentials", image: "/assets/mandir-starter.jpg", alt: "Small brass Ganesha on a wooden shrine with a diya and bell", href: "/shop?category=mandir-accessories" },
+  { name: "Jap Malas", line: "Tulsi, sandal and more", image: "/assets/japa-malas.jpg", alt: "Wooden and rudraksha jap malas", href: "/shop?category=jap-malas" },
+  { name: "Bracelets & Pendants", line: "Rudraksha you can wear", image: "/assets/rudraksha-bracelet.jpg", alt: "Rudraksha bead bracelet", href: "/shop?category=bracelets-pendants" },
+] as const;
+
+/**
+ * Shop by Festival circles on the home page, in the Festivals list's order: the festivals that
+ * have a photo so far. TODO_CONFIRM: add the rest (Dhanteras, Ugadi, Holi…) once there are photos.
+ */
+export const festivalCircles = [
+  { title: "Diwali", text: "", image: "/assets/diwali-pooja.jpg", alt: "Brass Lakshmi and Ganesha with lit diyas for Diwali", href: "/shop?festival=diwali" },
+  { title: "Navratri", text: "", image: "/assets/navratri.jpg", alt: "Brass goddess idol on a lotus base, ringed by lit diyas and marigolds", href: "/shop?festival=navratri" },
+  { title: "Ganesh Chaturthi", text: "", image: "/assets/ganesha.jpg", alt: "Polished brass idol of seated Lord Ganesha", href: "/shop?festival=ganesh-chaturthi" },
+  { title: "Janmashtami", text: "", image: "/assets/krishna.jpg", alt: "Brass idol of Lord Krishna playing the flute", href: "/shop?festival=janmashtami" },
+  { title: "Varalakshmi Vratham", text: "", image: "/assets/lakshmi.jpg", alt: "Polished brass idol of standing Goddess Lakshmi", href: "/shop?festival=varalakshmi-vratham" },
+  { title: "Karthika Deepam", text: "", image: "/assets/brass-diyas.jpg", alt: "Polished brass standing diyas with lotus bases", href: "/shop?festival=karthika-deepam" },
+  { title: "Maha Shivratri", text: "", image: "/assets/shiva.jpg", alt: "Polished brass idol of meditating Lord Shiva", href: "/shop?festival=maha-shivratri" },
+  { title: "Vasant Panchami", text: "", image: "/assets/saraswati.jpg", alt: "Polished brass idol of Goddess Saraswati with a veena", href: "/shop?festival=vasant-panchami" },
+  { title: "Ram Navami", text: "", image: "/assets/rama.jpg", alt: "Polished brass idol of standing Lord Rama with a bow", href: "/shop?festival=ram-navami" },
+  { title: "Hanuman Jayanti", text: "", image: "/assets/hanuman.jpg", alt: "Polished brass idol of standing Lord Hanuman", href: "/shop?festival=hanuman-jayanti" },
+] as const;
+
+/** Shop by Occasion tiles: no longer on the home page (Shop by Festival took their place); kept for reuse. */
 export const occasions = [
   {
     title: "Griha Pravesh",

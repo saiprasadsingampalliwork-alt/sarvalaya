@@ -1,19 +1,20 @@
-import Link from "next/link";
+// import Link from "next/link"; // used by the commented-out Festival banner
 import { Suspense } from "react";
 import { ArrivalsCarousel } from "@/components/home/arrivals-carousel";
+import { CategoryCards } from "@/components/home/category-cards";
 import { DeityStrip } from "@/components/home/deity-strip";
 import { EssentialsShelf } from "@/components/home/essentials-shelf";
 import { FaqList } from "@/components/home/faq-list";
+import { FestivalCircles } from "@/components/home/festival-circles";
 import { FeaturedGrid, FeaturedGridSkeleton } from "@/components/home/featured-grid";
 import { GuidesMagazine } from "@/components/home/guides-magazine";
 import { MaterialSwitcher } from "@/components/home/material-switcher";
 import { NewsletterForm } from "@/components/home/newsletter-form";
-import { OccasionTiles } from "@/components/home/occasion-tiles";
 import { ShelfSkeleton } from "@/components/home/product-shelf";
-import { QuoteCarousel } from "@/components/home/quote-carousel";
+// import { QuoteCarousel } from "@/components/home/quote-carousel"; // used by the commented-out Voices of Devotees
 import { SetCards } from "@/components/home/set-cards";
 import { Reveal } from "@/components/motion/reveal";
-import { RevealWords } from "@/components/motion/reveal-words";
+// import { RevealWords } from "@/components/motion/reveal-words"; // used by the commented-out Festival banner
 import { Button } from "@/components/ui/button";
 // import { Chip } from "@/components/ui/chip"; // used by the commented-out "Shop by Budget" chips
 import { Container } from "@/components/ui/container";
@@ -35,6 +36,18 @@ function SectionButton({ fields }: { fields: Record<string, string> }) {
   );
 }
 
+/** The centred heading in spaced capitals used by the "Shop by" grids, with an optional small line above. */
+function ShopHeading({ id, eyebrow, title }: { id: string; eyebrow?: string; title: string }) {
+  return (
+    <Reveal className="text-center">
+      {eyebrow ? <p className="text-[13px] tracking-[0.3em] text-gold">{eyebrow}</p> : null}
+      <h2 id={id} className={cn("text-xl font-bold tracking-[0.18em] text-cream uppercase sm:text-2xl", eyebrow && "mt-2")}>
+        {title}
+      </h2>
+    </Reveal>
+  );
+}
+
 const zoomPoint = (x: string, y: string) => (x && y ? { x: Number(x), y: Number(y) } : null);
 const optional = (value: string | undefined) => value || undefined;
 
@@ -42,18 +55,19 @@ const optional = (value: string | undefined) => value || undefined;
 // Each kind's background and spacing
 
 const frames: Record<HomeSectionKey, string> = {
+  categories: "pt-14 pb-4 sm:pt-16",
   "featured-idols": "py-16 sm:py-20",
   arrivals: "pb-16 sm:pb-20",
-  occasions: "border-y border-line bg-band py-16 sm:py-[88px]",
+  festivals: "border-y border-line bg-band py-14 sm:py-20",
   materials: "bg-paper text-ink py-20 sm:py-24",
   essentials: "py-16 sm:py-20",
   sets: "border-y border-line bg-band py-16 sm:py-[88px]",
   mantra: "bg-band px-6 py-8",
   deities: "border-y border-line bg-band py-14",
   guides: "border-y border-line bg-band py-16 sm:py-[88px]",
-  voices: "py-16 sm:py-24",
+  // voices: "py-16 sm:py-24", // Voices of Devotees: switched off
   faq: "border-y border-line bg-band py-16 sm:py-[88px]",
-  festival: "festival-band px-6 py-20",
+  // festival: "festival-band px-6 py-20", // Festival banner: switched off
   newsletter: "py-16 sm:pt-[5.5rem] sm:pb-0",
 };
 
@@ -68,6 +82,17 @@ export function HomeSectionView({ section, content }: { section: HomeSection; co
   const frame = frames[section.type];
 
   switch (section.type) {
+    case "categories":
+      return (
+        <section className={frame} aria-labelledby={uid("categories-title")}>
+          <Container>
+            <ShopHeading id={uid("categories-title")} title={fields.title} />
+            <CategoryCards
+              cards={items.map((item) => ({ name: item.name, line: item.line, image: item.image, alt: item.alt, href: item.href, focus: item.imageFocus || undefined }))}
+            />
+          </Container>
+        </section>
+      );
     case "featured-idols":
       return (
         <section id={uid("idols")} className={frame} aria-labelledby={uid("idols-title")}>
@@ -91,12 +116,14 @@ export function HomeSectionView({ section, content }: { section: HomeSection; co
           </Container>
         </section>
       );
-    case "occasions":
+    case "festivals":
       return (
-        <section className={frame} aria-labelledby={uid("occasion-title")}>
+        <section className={frame} aria-labelledby={uid("festivals-title")}>
           <Container>
-            <SectionHeading reveal id={uid("occasion-title")} eyebrow={optional(fields.eyebrow)} title={fields.title} />
-            <OccasionTiles occasions={items.map((item) => ({ title: item.title, text: item.text, image: item.image, alt: item.alt, href: item.href, focus: item.imageFocus }))} />
+            <ShopHeading id={uid("festivals-title")} eyebrow={optional(fields.eyebrow)} title={fields.title} />
+            <FestivalCircles
+              festivals={items.map((item) => ({ title: item.title, text: item.text, image: item.image, alt: item.alt, href: item.href, focus: item.imageFocus || undefined }))}
+            />
             {/* "Shop by Budget" chips: switched off for now. To bring them back, uncomment this and the
                 Chip and budgets imports at the top.
             <div className="mt-10 text-center">
@@ -173,6 +200,7 @@ export function HomeSectionView({ section, content }: { section: HomeSection; co
           </Container>
         </section>
       );
+    /* Voices of Devotees: switched off (see homeSectionLabels in settings.ts).
     case "voices":
       return (
         <section className={frame} aria-labelledby={uid("reviews-title")}>
@@ -182,6 +210,7 @@ export function HomeSectionView({ section, content }: { section: HomeSection; co
           </Container>
         </section>
       );
+    */
     case "faq":
       return (
         <section className={frame} aria-labelledby={uid("faq-title")}>
@@ -191,6 +220,7 @@ export function HomeSectionView({ section, content }: { section: HomeSection; co
           </Container>
         </section>
       );
+    /* Festival banner: switched off (see homeSectionLabels in settings.ts).
     case "festival":
       return (
         <section id={uid("festival")} className={cn(frame, "text-center")} aria-labelledby={uid("festival-title")}>
@@ -216,6 +246,7 @@ export function HomeSectionView({ section, content }: { section: HomeSection; co
           </div>
         </section>
       );
+    */
     case "newsletter":
       return (
         <section className={cn(frame, "text-center")} aria-labelledby={uid("newsletter-title")}>

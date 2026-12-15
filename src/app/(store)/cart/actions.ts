@@ -130,14 +130,15 @@ export async function placeOrderRequest(_previous: OrderRequestState | null, for
   const where = parsedAddress?.data ?? null;
   const number = orderNumber();
 
-  // A discount code applied at checkout is checked again here, as it may have run out since.
-  const code = String(formData.get("coupon") ?? "");
-  const coupon = code ? await checkCoupon(code, subtotalPaise) : null;
-  if (coupon && !coupon.ok) return { message: `The discount code can’t be used: ${coupon.message} Remove it to place the order without it.`, errors: {}, values };
-  const discountPaise = coupon?.ok ? coupon.discountPaise : 0;
-
   // Signed-in customers find the order in their account.
   const customer = await getCustomer();
+
+  // A discount code applied at checkout is checked again here, as it may have run out since. A
+  // first-order code is checked against the account and the mobile number and email given here.
+  const code = String(formData.get("coupon") ?? "");
+  const coupon = code ? await checkCoupon(code, subtotalPaise, { customerId: customer?.id, phone, email }) : null;
+  if (coupon && !coupon.ok) return { message: `The discount code can’t be used: ${coupon.message} Remove it to place the order without it.`, errors: {}, values };
+  const discountPaise = coupon?.ok ? coupon.discountPaise : 0;
 
   const placed = await prisma.$transaction(async (tx) => {
     if (coupon?.ok) {
@@ -208,7 +209,11 @@ export type CouponResult = { ok: boolean; message: string; code?: string; discou
 export async function applyCoupon(code: string): Promise<CouponResult> {
   const lines = await getCartLines();
   const subtotalPaise = lines.reduce((sum, line) => sum + line.unitPricePaise * line.quantity, 0);
-  const result = await checkCoupon(code.slice(0, 40), subtotalPaise);
+  // Signed in, a first-order code is checked against the account now; otherwise when ordering,
+  // once the mobile number and email are known.
+  const customer = await getCustomer();
+  const result = await checkCoupon(code.slice(0, 40), subtotalPaise, customer ? { customerId: customer.id, phone: customer.phone, email: customer.email } : {});
   if (!result.ok) return { ok: false, message: result.message };
-  return { ok: true, message: `${result.coupon.code} applied: ${formatINR(result.discountPaise)} off.`, code: result.coupon.code, discountPaise: result.discountPaise };
+  const later = result.coupon.firstOrderOnly && !customer ? " It’s for a first order, checked when you place the order." : "";
+  return { ok: true, message: `${result.coupon.code} applied: ${formatINR(result.discountPaise)} off.${later}`, code: result.coupon.code, discountPaise: result.discountPaise };
 }

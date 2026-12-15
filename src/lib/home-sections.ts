@@ -1,5 +1,5 @@
 // `voices` is used by the commented-out Voices of Devotees section.
-import { categoryTiles, deities, faqs, festivalCircles, guides, materials /* , voices */ } from "@/content/home";
+import { categoryTiles, deities, faqs, festivalCircles, guides, materials, offerCards /* , voices */ } from "@/content/home";
 import { cleanFocus, type PhotoGuideKey } from "@/lib/photo-guides";
 import type { HomeSectionKey } from "@/lib/settings";
 
@@ -74,6 +74,41 @@ const link = (label = "Link"): FieldSpec => ({ key: "href", label, kind: "link",
 // ---------------------------------------------------------------------------------------------
 
 export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
+  offers: {
+    intro: "Offer cards under the hero: a photo with a big offer line and a name, and an optional strip below. An optional discount-code ribbon runs underneath.",
+    fields: [
+      { ...title, hint: "Shown in large capitals on a saffron band, e.g. OFFERS & DEALS." },
+      {
+        key: "offerCode",
+        label: "Discount code to show (optional)",
+        kind: "text",
+        max: 30,
+        hint: "A code from Discount codes, e.g. WELCOME10. The ribbon shows only while the code is switched on and in date, so customers never see a code that doesn’t work.",
+      },
+      {
+        key: "offerText",
+        label: "Ribbon text (optional)",
+        kind: "text",
+        max: 90,
+        hint: "e.g. “Extra 10% off your first order”. Left empty, the ribbon describes the code itself, e.g. “10% off on orders of ₹999 or more”.",
+      },
+    ],
+    list: {
+      title: "Cards",
+      item: "card",
+      min: 1,
+      max: 12,
+      hint: "Six cards fill a row on computers; on phones they slide sideways. In the big line, {price} shows the lowest price and {off} the biggest saving among the pieces the card opens, worked out from the shop.",
+      fields: [
+        { key: "headline", label: "Big offer line", kind: "text", max: 30, required: true, hint: "e.g. “Starting {price}”, “Up to {off} off” or “Under ₹999”." },
+        { key: "name", label: "Name under it", kind: "text", max: 30, required: true },
+        { key: "note", label: "Strip under the card (optional)", kind: "text", max: 40, hint: "e.g. “Free pooja kumkum with every idol”. Left empty, it says “Shop Now”." },
+        { ...image, photo: "categoryTile" },
+        { ...imageAlt, key: "alt" },
+        link("Opens"),
+      ],
+    },
+  },
   categories: {
     intro: "A grid of upright photo cards, six to a row on computers, each opening a part of the shop.",
     fields: [{ ...title, hint: "Shown centred in spaced capitals, e.g. SHOP BY CATEGORY." }],
@@ -238,6 +273,8 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
 const asItems = <T extends object>(rows: readonly T[]) => rows.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, String(value ?? "")])));
 
 export const defaultHomeContent: Record<HomeSectionKey, SectionContent> = {
+  // TODO_CONFIRM: the title.
+  offers: { fields: { title: "Offers & Deals", offerCode: "", offerText: "" }, items: asItems(offerCards), products: null },
   categories: { fields: { title: "Shop by Category" }, items: asItems(categoryTiles), products: null },
   "featured-idols": {
     fields: {

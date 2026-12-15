@@ -1,10 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/admin/session";
-import { normaliseCode } from "@/lib/coupons";
+import { COUPONS_TAG, normaliseCode } from "@/lib/coupons";
 import { prisma } from "@/lib/prisma";
 
 export type CouponState = { ok: boolean; message: string; errors?: Record<string, string>; values?: Record<string, string> };
@@ -101,6 +101,7 @@ export async function saveCoupon(_previous: CouponState | null, formData: FormDa
     startsAt: value.startsAt,
     endsAt: value.endsAt,
     maxUses: value.maxUses,
+    firstOrderOnly: formData.get("firstOrderOnly") === "on",
     isActive: formData.get("isActive") === "on",
   };
   if (id) {
@@ -110,6 +111,7 @@ export async function saveCoupon(_previous: CouponState | null, formData: FormDa
     await prisma.coupon.create({ data });
   }
   revalidatePath("/admin/discounts");
+  updateTag(COUPONS_TAG);
   redirect("/admin/discounts?saved=1");
 }
 
@@ -117,6 +119,7 @@ export async function setCouponActive(id: string, isActive: boolean) {
   await requireStaff();
   await prisma.coupon.updateMany({ where: { id }, data: { isActive } });
   revalidatePath("/admin/discounts");
+  updateTag(COUPONS_TAG);
 }
 
 /** Deletes a code nobody has used yet; used codes stay for the order history and can be switched off. */
@@ -127,5 +130,6 @@ export async function deleteCoupon(id: string): Promise<CouponState> {
   if (coupon.usedCount > 0) return { ok: false, message: "Orders have used this code, so it can only be switched off." };
   await prisma.coupon.delete({ where: { id } });
   revalidatePath("/admin/discounts");
+  updateTag(COUPONS_TAG);
   return { ok: true, message: "Deleted." };
 }

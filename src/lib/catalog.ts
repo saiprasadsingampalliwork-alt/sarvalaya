@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { business } from "@/config/business";
 import { prisma } from "@/lib/prisma";
 import { ONE_SIZE } from "@/lib/variants";
-import type { ShopFilters, ShopSort } from "@/lib/shop-params";
+import { parseShopFilters, type ShopFilters, type ShopSort } from "@/lib/shop-params";
 import { Prisma } from "@/generated/prisma/client";
 
 /** Cache tag for the category tree and festival list. Revalidate it when an admin edits them. */
@@ -102,6 +102,27 @@ export async function getHomeShelf(categorySlugs: string[], skip = 0, take = 5) 
     take,
     include: productCardSelect,
   });
+}
+
+/** The lowest price and the biggest saving (whole percent off MRP) among the pieces a shop link shows. */
+export type OfferFigures = { pricePaise: number | null; offPercent: number };
+
+/** Offer figures for each shop link (e.g. "/shop?category=diyas-lamps"), in the same order. */
+export async function getOfferFigures(hrefs: string[]): Promise<OfferFigures[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+  return Promise.all(
+    hrefs.map(async (href) => {
+      const url = new URL(href, "https://shop.local");
+      if (url.pathname !== "/shop") return { pricePaise: null, offPercent: 0 };
+      const filters = parseShopFilters(Object.fromEntries(url.searchParams));
+      const rows = await prisma.product.findMany({ where: productWhere(filters), select: { pricePaise: true, mrpPaise: true } });
+      if (rows.length === 0) return { pricePaise: null, offPercent: 0 };
+      const offPercent = Math.max(0, ...rows.map((row) => (row.mrpPaise && row.mrpPaise > row.pricePaise ? Math.floor(((row.mrpPaise - row.pricePaise) * 100) / row.mrpPaise) : 0)));
+      return { pricePaise: Math.min(...rows.map((row) => row.pricePaise)), offPercent };
+    }),
+  );
 }
 
 /** Deity, material and size options for the products in the chosen category and festival. */

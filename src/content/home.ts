@@ -86,6 +86,20 @@ export const categoryTiles = [
 ] as const;
 
 /**
+ * Offers & Deals cards under the hero. In the big line, {price} becomes the lowest price among the
+ * pieces the card opens and {off} the biggest saving on them (from each piece's MRP), so the
+ * figures always match the shop. TODO_CONFIRM: which offers to lead with, and the wording.
+ */
+export const offerCards = [
+  { headline: "Up to {off} off", name: "Brass Idols", note: "Free pooja kumkum with every idol", image: "/assets/ganesha.jpg", alt: "Polished brass idol of seated Lord Ganesha", href: "/shop?category=brass-idols" },
+  { headline: "Starting {price}", name: "Idol Sets", note: "", image: "/assets/shiva-parivar-set.jpg", alt: "Brass Shiva Parivar idol set", href: "/shop?category=idol-sets" },
+  { headline: "Up to {off} off", name: "Diyas & Lamps", note: "", image: "/assets/brass-diyas.jpg", alt: "Polished brass standing diyas with lotus bases", href: "/shop?category=diyas-lamps" },
+  { headline: "Starting {price}", name: "Pooja Thali", note: "", image: "/assets/pooja-thali.jpg", alt: "Brass pooja thali with a diya, bell and kumkum bowls", href: "/shop?category=pooja-thali" },
+  { headline: "Starting {price}", name: "Pujan Kits", note: "", image: "/assets/pooja-set.jpg", alt: "Brass pooja set with a kalash, diya and bowls", href: "/shop?category=pujan-kits" },
+  { headline: "Starting {price}", name: "Jap Malas", note: "", image: "/assets/japa-malas.jpg", alt: "Wooden and rudraksha jap malas", href: "/shop?category=jap-malas" },
+] as const;
+
+/**
  * Shop by Festival circles on the home page, in the Festivals list's order: the festivals that
  * have a photo so far. TODO_CONFIRM: add the rest (Dhanteras, Ugadi, Holi…) once there are photos.
  */

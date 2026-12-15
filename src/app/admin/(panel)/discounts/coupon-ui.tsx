@@ -24,7 +24,7 @@ export function CouponActions({ id, isActive, used }: { id: string; isActive: bo
 
 type Values = Record<string, string> & { type: "PERCENT" | "FLAT" };
 
-export function CouponForm({ initial, isActive }: { initial: Values; isActive: boolean }) {
+export function CouponForm({ initial, isActive, firstOrderOnly }: { initial: Values; isActive: boolean; firstOrderOnly: boolean }) {
   const [state, action] = useActionState<CouponState | null, FormData>(saveCoupon, null);
   const { formRef } = useEditorGuard({ saved: state?.ok ? state : null });
   const typed = state && !state.ok ? state.values : undefined;
@@ -89,6 +89,12 @@ export function CouponForm({ initial, isActive }: { initial: Values; isActive: b
               {input("endsAt", "Ends (optional)", { type: "date", hint: "Works until the end of that day." })}
             </div>
             {input("maxUses", "Total uses allowed (optional)", { placeholder: "100", hint: "Across all customers. Empty for no limit." })}
+            <SwitchField
+              name="firstOrderOnly"
+              label="First order only"
+              hint="Only for customers ordering for the first time: no earlier order from the same account, mobile number or email. Cancelled and refunded orders don’t count."
+              defaultChecked={typed ? typed.firstOrderOnly === "on" : firstOrderOnly}
+            />
             <SwitchField name="isActive" label="Customers can use this code" defaultChecked={typed ? typed.isActive === "on" : isActive} />
           </div>
         </Panel>

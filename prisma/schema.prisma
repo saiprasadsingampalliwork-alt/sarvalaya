@@ -447,6 +447,9 @@ model Coupon {
   /// How many orders may use it in all; null for no limit.
   maxUses       Int?
   usedCount     Int          @default(0)
+  /// Only for a customer's first order: no earlier order (other than cancelled or refunded) from
+  /// the same account, mobile number or email.
+  firstOrderOnly Boolean     @default(false)
   isActive      Boolean      @default(true)
   createdAt     DateTime     @default(now())
 }

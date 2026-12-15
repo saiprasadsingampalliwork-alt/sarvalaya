@@ -43,6 +43,7 @@ async function EditCoupon({ params }: { params: Params }) {
       />
       <CouponForm
         isActive={coupon?.isActive ?? true}
+        firstOrderOnly={coupon?.firstOrderOnly ?? false}
         initial={{
           id: coupon?.id ?? "",
           code: coupon?.code ?? "",

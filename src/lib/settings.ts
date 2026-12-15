@@ -86,6 +86,7 @@ const announcementDefaults: AnnouncementSettings = {
 // Home page: which sections show, and in what order (the hero is always first)
 
 export const homeSectionLabels = {
+  offers: "Offers & Deals",
   categories: "Shop by Category",
   "featured-idols": "Featured Idols",
   arrivals: "New Arrivals & Best Sellers",

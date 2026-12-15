@@ -10,6 +10,7 @@ import { FeaturedGrid, FeaturedGridSkeleton } from "@/components/home/featured-g
 import { GuidesMagazine } from "@/components/home/guides-magazine";
 import { MaterialSwitcher } from "@/components/home/material-switcher";
 import { NewsletterForm } from "@/components/home/newsletter-form";
+import { OfferCards, OfferCardsSkeleton } from "@/components/home/offer-cards";
 import { ShelfSkeleton } from "@/components/home/product-shelf";
 // import { QuoteCarousel } from "@/components/home/quote-carousel"; // used by the commented-out Voices of Devotees
 import { SetCards } from "@/components/home/set-cards";
@@ -55,6 +56,7 @@ const optional = (value: string | undefined) => value || undefined;
 // Each kind's background and spacing
 
 const frames: Record<HomeSectionKey, string> = {
+  offers: "pt-10 pb-2 sm:pt-14",
   categories: "pt-14 pb-4 sm:pt-16",
   "featured-idols": "py-16 sm:py-20",
   arrivals: "pb-16 sm:pb-20",
@@ -82,6 +84,30 @@ export function HomeSectionView({ section, content }: { section: HomeSection; co
   const frame = frames[section.type];
 
   switch (section.type) {
+    case "offers":
+      return (
+        <section className={frame} aria-labelledby={uid("offers-title")}>
+          <Container>
+            <Reveal variant="scale">
+              <div className="festival-band relative overflow-hidden rounded-xl px-6 py-5 text-center shadow-[0_12px_30px_-18px_rgb(0_0_0/0.7)] sm:py-7">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
+                <h2 id={uid("offers-title")} className="relative font-serif text-xl font-bold tracking-[0.08em] text-balance uppercase min-[360px]:text-2xl min-[400px]:text-3xl sm:text-5xl sm:tracking-[0.12em]">
+                  <span aria-hidden="true" className="mr-2 text-base sm:mr-3 sm:text-3xl">✦</span>
+                  {fields.title}
+                  <span aria-hidden="true" className="ml-2 text-base sm:ml-3 sm:text-3xl">✦</span>
+                </h2>
+              </div>
+            </Reveal>
+            <Suspense fallback={<OfferCardsSkeleton count={items.length} />}>
+              <OfferCards
+                cards={items.map((item) => ({ headline: item.headline, name: item.name, note: item.note, image: item.image, alt: item.alt, href: item.href, focus: item.imageFocus || undefined }))}
+                code={fields.offerCode}
+                text={fields.offerText}
+              />
+            </Suspense>
+          </Container>
+        </section>
+      );
     case "categories":
       return (
         <section className={frame} aria-labelledby={uid("categories-title")}>

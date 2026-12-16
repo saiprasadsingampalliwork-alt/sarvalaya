@@ -7,6 +7,7 @@ import { applyCoupon, placeOrderRequest, type CouponResult, type OrderRequestSta
 import { EmailSuggestion, MobileInput } from "@/components/forms/contact-inputs";
 import { LineIcon } from "@/components/line-icon";
 import { store } from "@/config/store";
+import { WhatsappOffersBox } from "@/components/forms/whatsapp-offers";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/format-inr";
 
@@ -91,9 +92,10 @@ export function CheckoutForm({ lines, subtotal, shop, customer }: { lines: reado
           <legend className="mb-5 font-serif text-2xl font-bold text-cream">Your details</legend>
           <Input name="name" label="Full name" autoComplete="name" defaultValue={value("name")} error={error("name")} required />
           <div className="grid gap-5 sm:grid-cols-2">
-            <Input name="phone" label="Mobile number" defaultValue={value("phone")} error={error("phone")} hint="10 digits. We call this number to confirm your order." required />
+            <Input name="phone" label="Mobile number" defaultValue={value("phone")} error={error("phone")} hint="10 digits. We call this number to confirm your order and send updates on WhatsApp." required />
             <Input name="email" label="Email (optional)" type="email" autoComplete="email" defaultValue={value("email")} error={error("email")} />
           </div>
+          <WhatsappOffersBox id="checkout-whatsapp-offers" defaultChecked={state?.values.whatsappOffers === "on"} />
         </fieldset>
 
         {/* Delivery: the address. Kept in the page (only hidden) when pickup is chosen, so

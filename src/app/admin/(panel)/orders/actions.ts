@@ -6,6 +6,7 @@ import { z } from "zod";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { readContact, stepRules, type Method, type OrderStep } from "@/lib/admin/orders";
 import { emailCustomerAboutOrder, type OrderEmailKind } from "@/lib/email/order-emails";
+import { whatsappCustomerAboutOrder } from "@/lib/whatsapp/order-messages";
 import { requireStaff } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { syncProductSummary, withSize } from "@/lib/variants";
@@ -123,10 +124,10 @@ export async function advanceOrder(_previous: OrderActionState | null, formData:
   }
 
   if (stockChanged) updateTag(CATALOG_TAG);
-  // The customer hears about each step, except "packed" on a delivery order (shipping follows).
+  // The customer hears about each step (by email and WhatsApp), except "packed" on a delivery order (shipping follows).
   const emails: Record<OrderStep, OrderEmailKind | null> = { confirm: "confirmed", pack: method === "pickup" ? "ready" : null, ship: "shipped", deliver: "delivered", cancel: "cancelled" };
   const email = emails[step];
-  if (email) after(() => emailCustomerAboutOrder(number, email));
+  if (email) after(() => Promise.all([emailCustomerAboutOrder(number, email), whatsappCustomerAboutOrder(number, email)]));
   revalidatePath("/admin", "layout");
   return { ok: true, message: doneMessage[step] };
 }

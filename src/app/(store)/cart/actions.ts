@@ -13,6 +13,8 @@ import { withSize } from "@/lib/variants";
 import { CART_SESSION_COOKIE, LAST_ORDER_COOKIE, getCartLines } from "@/lib/cart";
 import { getCustomer } from "@/lib/account/session";
 import { mobileSchema } from "@/lib/phone";
+import { agreeToOffersQuietly } from "@/lib/whatsapp/contacts";
+import { whatsappCustomerAboutOrder } from "@/lib/whatsapp/order-messages";
 import { prisma } from "@/lib/prisma";
 
 /** Finds a line in this visitor's own cart, so nobody can change someone else's cart by id. */
@@ -70,7 +72,7 @@ export type OrderRequestState = {
   message: string;
   errors: Partial<Record<OrderField, string>>;
   /** What was typed, so the form keeps it after an error. */
-  values: Partial<Record<OrderField, string>>;
+  values: Partial<Record<OrderField | "whatsappOffers", string>>;
 };
 
 /** A short, hard-to-guess order number such as SV-261205-K7Q2XM. */
@@ -90,8 +92,8 @@ function orderNumber() {
  */
 export async function placeOrderRequest(_previous: OrderRequestState | null, formData: FormData): Promise<OrderRequestState> {
   const values = Object.fromEntries(
-    (["name", "phone", "email", "address", "city", "state", "pincode", "note", "method"] as const).map((key) => [key, String(formData.get(key) ?? "")]),
-  ) as Record<OrderField, string>;
+    (["name", "phone", "email", "address", "city", "state", "pincode", "note", "method", "whatsappOffers"] as const).map((key) => [key, String(formData.get(key) ?? "")]),
+  ) as Record<OrderField | "whatsappOffers", string>;
 
   const parsed = orderSchema.safeParse(values);
   const pickup = values.method === "pickup";
@@ -187,8 +189,12 @@ export async function placeOrderRequest(_previous: OrderRequestState | null, for
   });
   if (!placed) return { message: "The discount code has just been fully used. Remove it to place the order without it.", errors: {}, values };
 
-  // Sent once the customer is on the thank-you page, so a slow mail server never holds them up.
-  after(() => Promise.all([emailCustomerAboutOrder(number, "received"), emailShopAboutNewOrder(number)]));
+  // Only when the box was ticked; leaving it unticked doesn't undo an earlier yes.
+  if (values.whatsappOffers === "on") await agreeToOffersQuietly(phone, name, "checkout");
+
+  // Sent once the customer is on the thank-you page, so a slow mail or WhatsApp server never
+  // holds them up.
+  after(() => Promise.all([emailCustomerAboutOrder(number, "received"), emailShopAboutNewOrder(number), whatsappCustomerAboutOrder(number, "received")]));
 
   // Only this browser may open the thank-you page for this order.
   (await cookies()).set(LAST_ORDER_COOKIE, number, {

@@ -475,3 +475,73 @@ model ContactMessage {
   @@index([handledAt, createdAt])
   @@index([phone, createdAt])
 }
+
+/// Who the shop may send WhatsApp messages to, by 10-digit mobile number. Order updates go to
+/// every order's number unless it replied STOP; offers only to numbers that agreed to them.
+model WhatsappContact {
+  /// 10-digit Indian mobile.
+  phone         String    @id
+  name          String?
+  /// When they agreed to offers and festival news on WhatsApp; null if they haven't.
+  offersOptInAt DateTime?
+  /// Where they agreed: checkout | register | account.
+  optInSource   String?
+  /// When they replied STOP: nothing at all is sent until they reply START.
+  stoppedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([offersOptInAt])
+}
+
+/// An announcement sent to everyone who agreed to WhatsApp offers.
+model WhatsappAnnouncement {
+  id          String    @id @default(cuid())
+  /// The approved template's name in WhatsApp Manager.
+  template    String
+  language    String
+  /// Values for the template's {{1}}, {{2}}…; "{name}" becomes each customer's first name.
+  bodyValues  String[]
+  imageUrl    String?
+  /// Name of the staff member who sent it.
+  sentBy      String
+  recipients  Int       @default(0)
+  /// Accepted by WhatsApp; delivery is counted separately, from Meta's reports.
+  sent        Int       @default(0)
+  delivered   Int       @default(0)
+  failed      Int       @default(0)
+  /// The first error WhatsApp gave, if any message failed.
+  error       String?
+  createdAt   DateTime  @default(now())
+  finishedAt  DateTime?
+
+  @@index([createdAt])
+}
+
+/// Each message the shop sent, by WhatsApp's message id, so Meta's delivery reports can be matched
+/// to the order or announcement it was for.
+model WhatsappOutbound {
+  /// WhatsApp's message id ("wamid…").
+  id             String    @id
+  phone          String
+  /// What it was, e.g. "order received" or "announcement".
+  kind           String
+  orderId        String?
+  announcementId String?
+  /// accepted | sent | delivered | read | failed
+  status         String    @default("accepted")
+  error          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([createdAt])
+}
+
+/// Ids of customer messages already handled, so a message Meta sends twice is handled once.
+model WhatsappInbound {
+  /// WhatsApp's message id ("wamid…").
+  id         String   @id
+  receivedAt DateTime @default(now())
+
+  @@index([receivedAt])
+}

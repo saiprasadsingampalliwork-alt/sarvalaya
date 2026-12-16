@@ -10,7 +10,8 @@ import { requireCustomer } from "@/lib/account/session";
 import { formatINR } from "@/lib/format-inr";
 import { formatMobile } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
-import { signOutCustomer } from "./actions";
+import { whatsappChoice } from "@/lib/whatsapp/contacts";
+import { setWhatsappOffers, signOutCustomer } from "./actions";
 
 export const metadata: Metadata = { title: "My account", robots: { index: false, follow: false } };
 
@@ -35,6 +36,7 @@ async function Account() {
     select: { number: true, status: true, totalPaise: true, createdAt: true, addressSnapshot: true, _count: { select: { items: true } } },
   });
   const firstName = customer.name.split(/\s+/)[0];
+  const { offers, stopped } = await whatsappChoice(customer.phone);
 
   return (
     <div className="flex flex-col gap-10">
@@ -51,6 +53,27 @@ async function Account() {
           </SubmitButton>
         </form>
       </div>
+
+      {/* TODO_CONFIRM: wording is ours, not the client's. */}
+      <section aria-labelledby="whatsapp-title" className="flex flex-wrap items-center justify-between gap-4 rounded-[4px] border border-line bg-band/50 px-5 py-4">
+        <div>
+          <h2 id="whatsapp-title" className="font-semibold text-cream">
+            Offers on WhatsApp
+          </h2>
+          <p className="mt-1 text-sm text-cream/75">
+            {offers ? `On: we send offers and festival news to ${formatMobile(customer.phone)}.` : "Off: we only send updates about your orders."}
+          </p>
+          {stopped ? (
+            <p className="mt-1 text-sm text-saffron">You replied STOP, so we send no WhatsApp messages to this number at all. Reply START to our WhatsApp to get them again.</p>
+          ) : null}
+        </div>
+        <form action={setWhatsappOffers}>
+          <input type="hidden" name="offers" value={offers ? "off" : "on"} />
+          <SubmitButton variant="outline" busyText="Saving…">
+            {offers ? "Turn off" : "Turn on"}
+          </SubmitButton>
+        </form>
+      </section>
 
       <section aria-labelledby="orders-title" className="flex flex-col gap-4">
         <h2 id="orders-title" className="font-serif text-2xl font-bold text-cream">

@@ -1,21 +1,23 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
-import { endCustomerSession, safeNext, startCustomerSession } from "@/lib/account/session";
+import { endCustomerSession, requireCustomer, safeNext, startCustomerSession } from "@/lib/account/session";
 import { CUSTOMER_MIN_PASSWORD } from "@/lib/account/rules";
 import { emailWelcome } from "@/lib/email/account-emails";
 import { dummyPasswordHash, hashPassword, verifyPassword } from "@/lib/admin/password";
 import { mobileSchema } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
+import { agreeToOffers, agreeToOffersQuietly, declineOffers } from "@/lib/whatsapp/contacts";
 
 const maxFailures = 5;
 const lockMinutes = 15;
 
 type Field = "name" | "email" | "phone" | "password";
-export type AccountFormState = { message: string; errors: Partial<Record<Field, string>>; values: Partial<Record<Field, string>> };
+export type AccountFormState = { message: string; errors: Partial<Record<Field, string>>; values: Partial<Record<Field | "whatsappOffers", string>> };
 
 const email = z.string().trim().toLowerCase().email("Please check the email address.").max(200);
 
@@ -31,6 +33,7 @@ const kept = (formData: FormData) => ({
   name: String(formData.get("name") ?? ""),
   email: String(formData.get("email") ?? ""),
   phone: String(formData.get("phone") ?? ""),
+  whatsappOffers: String(formData.get("whatsappOffers") ?? ""),
 });
 
 export async function registerCustomer(_previous: AccountFormState | null, formData: FormData): Promise<AccountFormState> {
@@ -57,6 +60,7 @@ export async function registerCustomer(_previous: AccountFormState | null, formD
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return taken;
     throw error;
   }
+  if (formData.get("whatsappOffers") === "on") await agreeToOffersQuietly(parsed.data.phone, parsed.data.name, "register");
   await startCustomerSession(customerId);
   after(() => emailWelcome(customerId));
   redirect(safeNext(formData.get("next")));
@@ -96,4 +100,12 @@ export async function signInCustomer(_previous: AccountFormState | null, formDat
 export async function signOutCustomer() {
   await endCustomerSession();
   redirect("/");
+}
+
+/** Turns WhatsApp offers on or off for the signed-in customer's mobile number. */
+export async function setWhatsappOffers(formData: FormData) {
+  const customer = await requireCustomer();
+  if (formData.get("offers") === "on") await agreeToOffers(customer.phone, customer.name, "account");
+  else await declineOffers(customer.phone);
+  revalidatePath("/account");
 }

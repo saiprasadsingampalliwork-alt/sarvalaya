@@ -33,5 +33,7 @@ export const contactTopics = [
 export type ContactTopic = (typeof contactTopics)[number]["value"];
 
 export function topicLabel(value: string) {
+  // Replies to the shop's WhatsApp messages (see src/app/api/whatsapp/route.ts).
+  if (value === "whatsapp") return "WhatsApp message";
   return contactTopics.find((topic) => topic.value === value)?.label ?? "Something else";
 }

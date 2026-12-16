@@ -4,6 +4,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { EmailSuggestion, MobileInput } from "@/components/forms/contact-inputs";
+import { WhatsappOffersBox } from "@/components/forms/whatsapp-offers";
 import { CUSTOMER_MIN_PASSWORD } from "@/lib/account/rules";
 import { cn } from "@/lib/cn";
 import { registerCustomer, signInCustomer, type AccountFormState } from "./actions";
@@ -115,7 +116,8 @@ export function RegisterForm({ next }: { next: string }) {
       <Message state={state} />
       <Field name="name" label="Full name" autoComplete="name" defaultValue={state?.values.name} error={error("name")} />
       <Field name="email" label="Email" type="email" inputMode="email" autoComplete="email" defaultValue={state?.values.email} error={error("email")} hint="You sign in with this." suggest />
-      <Field name="phone" label="Mobile number" autoComplete="tel-national" defaultValue={state?.values.phone} error={error("phone")} hint="10 digits. We call this number to confirm your orders." />
+      <Field name="phone" label="Mobile number" autoComplete="tel-national" defaultValue={state?.values.phone} error={error("phone")} hint="10 digits. We call this number to confirm your orders and send updates on WhatsApp." />
+      <WhatsappOffersBox id="register-whatsapp-offers" defaultChecked={state?.values.whatsappOffers === "on"} />
       <Field name="password" label="Password" type="password" autoComplete="new-password" error={error("password")} hint={`At least ${CUSTOMER_MIN_PASSWORD} characters.`} />
       <Button type="submit" busy={pending} className="self-start">
         {pending ? "Creating your account…" : "Create account"}

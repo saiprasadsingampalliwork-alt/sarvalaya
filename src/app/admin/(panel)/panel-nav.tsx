@@ -40,6 +40,7 @@ const groups: { title: string | null; links: NavLink[] }[] = [
     title: "Marketing",
     links: [
       { href: "/admin/call-backs", label: "Call-backs", icon: "callbacks", count: "callbacks" },
+      { href: "/admin/whatsapp", label: "WhatsApp", icon: "whatsapp" },
       { href: "/admin/subscribers", label: "Subscribers", icon: "subscribers" },
     ],
   },

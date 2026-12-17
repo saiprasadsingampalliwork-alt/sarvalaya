@@ -184,7 +184,7 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
                 </span>
                 <span className="col-span-2 flex items-center justify-between gap-4 md:col-span-1">
                   <ActiveSwitch id={product.id} isActive={product.isActive} name={product.name} />
-                  <Link href={`/admin/products/${product.id}`} className="text-sm text-gold underline underline-offset-4">
+                  <Link href={`/admin/products/${product.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground">
                     Edit
                   </Link>
                 </span>

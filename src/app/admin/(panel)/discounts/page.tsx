@@ -63,7 +63,7 @@ async function CouponList({ searchParams }: { searchParams: SearchParams }) {
       {coupons.length === 0 ? (
         <EmptyState>No discount codes yet. Create one for the next festival offer.</EmptyState>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {coupons.map((coupon) => {
             const state = status(coupon);
             const sums = totals.find((row) => row.couponCode === coupon.code)?._sum;
@@ -102,7 +102,7 @@ async function CouponList({ searchParams }: { searchParams: SearchParams }) {
                     {coupon.endsAt ? ` until ${formatDate(coupon.endsAt)}` : ", no end date"}
                   </p>
                   <span className="flex items-center gap-2">
-                    <Link href={`/admin/discounts/${coupon.id}`} className="min-h-9 rounded-[3px] border border-gold px-3 py-1.5 text-sm text-gold hover:bg-gold hover:text-ground">
+                    <Link href={`/admin/discounts/${coupon.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground">
                       Edit
                     </Link>
                     <CouponActions id={coupon.id} isActive={coupon.isActive} used={coupon.usedCount > 0} />

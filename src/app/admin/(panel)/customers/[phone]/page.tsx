@@ -18,7 +18,7 @@ type Params = Promise<{ phone: string }>;
 export default function CustomerPage({ params }: { params: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/admin/customers" className="self-start text-sm text-gold underline underline-offset-4">
+      <Link href="/admin/customers" className="inline-flex min-h-10 items-center self-start text-sm text-gold underline underline-offset-4">
         ← Customers
       </Link>
       <Suspense fallback={<LogoLoader label="Loading the customer" />}>
@@ -64,19 +64,19 @@ async function Customer({ params }: { params: Params }) {
           </a>
         </span>
       </div>
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: "Orders", value: String(orders.length) },
           { label: "Spent", value: formatINR(spent) },
           { label: "Average order", value: counted.length ? formatINR(Math.round(spent / counted.length)) : formatINR(0) },
         ].map((tile) => (
-          <div key={tile.label} className="rounded-[6px] border border-line bg-band/60 p-4">
-            <dt className="text-xs tracking-[0.15em] text-cream/60 uppercase">{tile.label}</dt>
-            <dd className="mt-1 font-serif text-3xl font-bold text-cream tabular-nums">{tile.value}</dd>
+          <div key={tile.label} className="rounded-[6px] border border-line bg-band/60 p-3 sm:p-4">
+            <dt className="text-[0.7rem] leading-snug tracking-[0.1em] text-cream/60 uppercase sm:text-xs sm:tracking-[0.15em]">{tile.label}</dt>
+            <dd className="mt-1 font-serif text-xl font-bold text-cream tabular-nums sm:text-3xl">{tile.value}</dd>
           </div>
         ))}
       </dl>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel title="Orders" className="rounded-[6px]">
           <ul className="flex flex-col divide-y divide-line">
             {orders.map((order) => {

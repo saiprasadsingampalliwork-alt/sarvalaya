@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -55,12 +56,13 @@ function isCurrent(pathname: string | null, href: string) {
 }
 
 /** The panel's navigation: down the side on large screens, a menu that opens on phones. */
-export function PanelNav({ counts, allowed }: { counts: NavCounts; allowed: readonly string[] }) {
-  return <PanelNavLinks pathname={usePathname()} counts={counts} allowed={allowed} />;
+export function PanelNav({ counts, allowed, phoneFooter }: { counts: NavCounts; allowed: readonly string[]; phoneFooter?: ReactNode }) {
+  return <PanelNavLinks pathname={usePathname()} counts={counts} allowed={allowed} phoneFooter={phoneFooter} />;
 }
 
 /** `allowed` lists the sections this person can use ("staff" for owners); the menu shows only those. */
-export function PanelNavLinks({ pathname, counts, allowed }: { pathname: string | null; counts: NavCounts; allowed: readonly string[] }) {
+/** `phoneFooter` (who is signed in, sign-out) ends the phone menu; large screens show it under the side menu instead. */
+export function PanelNavLinks({ pathname, counts, allowed, phoneFooter }: { pathname: string | null; counts: NavCounts; allowed: readonly string[]; phoneFooter?: ReactNode }) {
   const [open, setOpen] = useState(false);
   // Close the phone menu after moving to another page.
   const [shownFor, setShownFor] = useState(pathname);
@@ -84,7 +86,7 @@ export function PanelNavLinks({ pathname, counts, allowed }: { pathname: string 
         <span className="flex-1 text-left font-semibold">{current?.label ?? "Menu"}</span>
         <span className="text-xs text-cream/60">{open ? "Close" : "All sections"}</span>
       </button>
-      <nav id="panel-nav" aria-label="Staff panel" className={cn("px-3 pb-4 lg:block lg:pb-0", open ? "block" : "hidden")}>
+      <nav id="panel-nav" aria-label="Staff panel" className={cn("px-3 pb-4 max-lg:max-h-[calc(100dvh-8.5rem)] max-lg:overflow-y-auto max-lg:overscroll-contain lg:block lg:pb-0", open ? "block" : "hidden")}>
         {shown.map((group, index) => (
           <div key={group.title ?? index} className={cn(index > 0 && "mt-5")}>
             {group.title ? <p className="mb-1.5 px-3 text-[0.65rem] font-semibold tracking-[0.2em] text-cream/50 uppercase">{group.title}</p> : null}
@@ -122,6 +124,7 @@ export function PanelNavLinks({ pathname, counts, allowed }: { pathname: string 
             </ul>
           </div>
         ))}
+        {phoneFooter ? <div className="mt-5 px-3 lg:hidden">{phoneFooter}</div> : null}
       </nav>
     </>
   );

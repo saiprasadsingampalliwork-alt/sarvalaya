@@ -40,7 +40,7 @@ export function StoreDetailsForm({ initial }: { initial: Values }) {
   const { state, formAction, formRef, value, input } = useForm(saveStoreDetails, initial);
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {input("phone", "Phone", { placeholder: "+91 98765 43210", inputMode: "tel", hint: "Leave empty to hide it." })}
         {input("whatsapp", "WhatsApp", { placeholder: "+91 98765 43210", inputMode: "tel", hint: "Leave empty to hide it." })}
         {input("email", "Email", { placeholder: "hello@sarvalaya.in", inputMode: "email", hint: "Leave empty to hide it." })}
@@ -50,7 +50,7 @@ export function StoreDetailsForm({ initial }: { initial: Values }) {
         <legend className="mb-1 text-sm font-semibold text-cream">Store address (for pickup and the footer)</legend>
         {input("line1", "Address line 1")}
         {input("line2", "Address line 2 (optional)")}
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {input("city", "City")}
           {input("state", "State")}
           {input("pincode", "PIN code", { inputMode: "numeric" })}
@@ -72,7 +72,7 @@ export function BusinessRulesForm({ initial, codEnabled }: { initial: Values; co
   return (
     <form ref={formRef} action={formAction} className="flex flex-col gap-5">
       {input("freeShipping", "Free delivery on orders above", { prefix: "₹", inputMode: "numeric", hint: "Shown in the cart, checkout and product pages. 0 makes every delivery free." })}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {input("dispatchDays", "Usually dispatched within", { suffix: "days", inputMode: "numeric", hint: "Empty hides the promise." })}
         {input("damageHours", "Report damage within", { suffix: "hours", inputMode: "numeric" })}
         {input("returnDays", "Change-of-mind returns within", { suffix: "days", inputMode: "numeric", hint: "Empty means no change-of-mind returns." })}

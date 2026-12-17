@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default function OrderPage({ params }: { params: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/admin/orders" className="self-start text-sm text-gold underline underline-offset-4">
+      <Link href="/admin/orders" className="inline-flex min-h-10 items-center self-start text-sm text-gold underline underline-offset-4">
         ← All orders
       </Link>
       <Suspense fallback={<LogoLoader label="Loading the order" />}>
@@ -72,13 +72,13 @@ async function OrderDetail({ params }: { params: Params }) {
           <h1 className="font-serif text-3xl font-bold text-cream sm:text-4xl">{order.number}</h1>
           <p className="mt-1 text-sm text-cream/70">Placed {formatDateTime(order.createdAt)}</p>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-col sm:items-end">
           <StatusBadge status={order.status} method={contact.method} className="px-3 py-1 text-sm" />
           <MethodTag method={contact.method} />
         </div>
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <Panel title="Customer">
             <p className="text-lg font-semibold text-cream">{contact.name}</p>

@@ -15,7 +15,7 @@ const rupees = (paise: number | null) => (paise ? String(paise / 100) : "");
 export default function BulkPage() {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/admin/products" className="self-start text-sm text-cream/75 hover:text-gold">
+      <Link href="/admin/products" className="inline-flex min-h-10 items-center self-start text-sm text-gold underline underline-offset-4">
         ← All products
       </Link>
       <PageTitle

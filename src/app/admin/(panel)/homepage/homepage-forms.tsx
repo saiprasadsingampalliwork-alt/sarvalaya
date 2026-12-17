@@ -49,9 +49,9 @@ export function SlideList({ slides }: { slides: SlideRow[] }) {
       <FormMessage state={message} />
       <ol className={cn("flex flex-col gap-2.5", pending && "opacity-70")}>
         {slides.map((slide, index) => (
-          <li key={slide.id} className={cn("flex gap-3 rounded-[4px] border border-line bg-ground/40 p-2.5", !slide.isActive && "opacity-60")}>
-            <span className="relative aspect-[16/9] w-32 shrink-0 self-start overflow-hidden rounded-[3px] bg-paper sm:w-40">
-              <Image src={slide.imageUrl} alt={slide.imageAlt} fill sizes="160px" className="object-cover" />
+          <li key={slide.id} className={cn("flex flex-col gap-3 rounded-[4px] border border-line bg-ground/40 p-2.5 sm:flex-row", !slide.isActive && "opacity-60")}>
+            <span className="relative aspect-[16/9] w-full shrink-0 self-start overflow-hidden rounded-[3px] bg-paper sm:w-40">
+              <Image src={slide.imageUrl} alt={slide.imageAlt} fill sizes="(max-width: 640px) 100vw, 160px" className="object-cover" />
               <span className="absolute top-1 left-1 flex size-5 items-center justify-center rounded-full bg-ground/85 text-xs text-cream">{index + 1}</span>
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-2">
@@ -80,10 +80,10 @@ export function SlideList({ slides }: { slides: SlideRow[] }) {
                 >
                   {slide.isActive ? "Switch off" : "Switch on"}
                 </button>
-                <Link href={`/admin/homepage/slides/${slide.id}`} className="min-h-9 rounded-[3px] border border-gold px-3 py-1.5 text-sm text-gold hover:bg-gold hover:text-ground">
+                <Link href={`/admin/homepage/slides/${slide.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground">
                   Edit
                 </Link>
-                <ConfirmButton label="Delete" confirmLabel="Delete" question="Delete this slide?" onConfirm={async () => setMessage(await deleteSlide(slide.id))} />
+                <ConfirmButton compact className="max-sm:ml-auto" label="Delete" confirmLabel="Delete" question="Delete this slide?" onConfirm={async () => setMessage(await deleteSlide(slide.id))} />
               </span>
             </span>
           </li>
@@ -150,7 +150,7 @@ export function SectionsForm({ sections, showSampleReviews }: { sections: Sectio
               </span>
             </label>
             <span className="flex flex-wrap items-center gap-1.5">
-              <Link href={`/admin/homepage/sections/${section.id}`} className="min-h-9 rounded-[3px] border border-gold px-3 py-1.5 text-sm text-gold hover:bg-gold hover:text-ground" aria-label={`Edit ${section.name}`}>
+              <Link href={`/admin/homepage/sections/${section.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground" aria-label={`Edit ${section.name}`}>
                 Edit
               </Link>
               <button

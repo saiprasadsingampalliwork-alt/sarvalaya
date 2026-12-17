@@ -41,7 +41,7 @@ async function Editor({ searchParams }: { searchParams: SearchParams }) {
   const [settings, slides] = await Promise.all([readSettings(), prisma.heroSlide.findMany({ orderBy: [{ sortOrder: "asc" }, { updatedAt: "asc" }] })]);
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-6">
         <Panel title="Hero slides" className="rounded-[6px]">
           {saved === "slide" ? (

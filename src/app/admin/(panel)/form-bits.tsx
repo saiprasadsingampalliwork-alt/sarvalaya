@@ -301,6 +301,7 @@ export function ConfirmButton({
   icon = "trash",
   className,
   lock,
+  compact = false,
 }: {
   onConfirm: () => Promise<{ ok: boolean; message: string } | void>;
   label: string;
@@ -310,6 +311,8 @@ export function ConfirmButton({
   className?: string;
   /** The `useBusy()` of the row or table this sits in, so Delete and that row's other buttons wait for each other. */
   lock?: ReturnType<typeof useBusy>;
+  /** On phones show only the bin (the word stays for screen readers), for rows with many buttons. */
+  compact?: boolean;
 }) {
   const [asking, setAsking] = useState(false);
   const own = useBusy();
@@ -319,9 +322,9 @@ export function ConfirmButton({
   if (!asking) {
     return (
       <span className="inline-flex flex-col items-start gap-1">
-        <button type="button" disabled={pending} onClick={() => setAsking(true)} className={cn("inline-flex min-h-10 items-center gap-1.5 text-sm text-cream/70 hover:text-saffron disabled:opacity-50", className)}>
+        <button type="button" disabled={pending} onClick={() => setAsking(true)} className={cn("inline-flex min-h-10 items-center gap-1.5 text-sm text-cream/70 hover:text-saffron disabled:opacity-50", compact && "max-sm:min-w-10 max-sm:justify-center", className)}>
           <Icon name={icon} className="size-4" />
-          {label}
+          <span className={cn(compact && "max-sm:sr-only")}>{label}</span>
         </button>
         {message ? <span className="text-xs text-saffron">{message}</span> : null}
       </span>

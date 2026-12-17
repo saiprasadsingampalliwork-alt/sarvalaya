@@ -224,7 +224,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Panel title="Orders by stage" className="rounded-[6px]">
           <StackedBar
             parts={[
@@ -286,7 +286,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
         </Panel>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Panel title="Latest orders" className="rounded-[6px]" action={canUse(staff, "orders") ? <Link href="/admin/orders?tab=all" className="text-sm text-gold underline underline-offset-4">All orders</Link> : undefined}>
           {recent.length === 0 ? (
             <EmptyState>No orders yet. They appear here as soon as a customer places one.</EmptyState>

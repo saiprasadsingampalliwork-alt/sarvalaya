@@ -41,7 +41,7 @@ async function Content() {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat label="WhatsApp" value={configured ? "Set up" : "Not set up yet"} note={configured ? "Messages are being sent." : "Nothing is sent until the details are added. See “Setting up”."} />
         <Stat label="Agreed to offers" value={String(optedIn)} note="Get announcements." />
         <Stat label="Replied STOP" value={String(stopped)} note="Get no WhatsApp messages at all." />
@@ -83,7 +83,7 @@ async function Content() {
         {contacts.length === 0 ? (
           <EmptyState>Nobody yet. Customers can agree at checkout, when signing up, or in their account.</EmptyState>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {contacts.map((contact) => (
               <li key={contact.phone} className="flex items-center justify-between gap-3 rounded-[4px] border border-line bg-band/60 px-3 py-1.5 text-sm">
                 <span className="min-w-0">
@@ -114,7 +114,7 @@ async function Content() {
       </Panel>
 
       <Panel title="Templates to create in WhatsApp Manager">
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {[...Object.values(orderTemplates), ...announcementTemplates].map((template) => (
             <TemplateCard key={template.name} template={template} />
           ))}

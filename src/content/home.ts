@@ -100,20 +100,28 @@ export const offerCards = [
 ] as const;
 
 /**
- * Shop by Festival circles on the home page, in the Festivals list's order: the festivals that
- * have a photo so far. TODO_CONFIRM: add the rest (Dhanteras, Ugadi, Holi…) once there are photos.
+ * Shop by Festival circles on the home page, in the Festivals list's order. Festivals with no photo
+ * yet show a gold emblem. TODO_CONFIRM: photos for Dhanteras, Sawan, Ugadi, Makar Sankranti, Holi,
+ * Raksha Bandhan and Karwa Chauth.
  */
 export const festivalCircles = [
   { title: "Diwali", text: "", image: "/assets/diwali-pooja.jpg", alt: "Brass Lakshmi and Ganesha with lit diyas for Diwali", href: "/shop?festival=diwali" },
+  { title: "Dhanteras", text: "", image: "", alt: "", href: "/shop?festival=dhanteras" },
   { title: "Navratri", text: "", image: "/assets/navratri.jpg", alt: "Brass goddess idol on a lotus base, ringed by lit diyas and marigolds", href: "/shop?festival=navratri" },
   { title: "Ganesh Chaturthi", text: "", image: "/assets/ganesha.jpg", alt: "Polished brass idol of seated Lord Ganesha", href: "/shop?festival=ganesh-chaturthi" },
   { title: "Janmashtami", text: "", image: "/assets/krishna.jpg", alt: "Brass idol of Lord Krishna playing the flute", href: "/shop?festival=janmashtami" },
   { title: "Varalakshmi Vratham", text: "", image: "/assets/lakshmi.jpg", alt: "Polished brass idol of standing Goddess Lakshmi", href: "/shop?festival=varalakshmi-vratham" },
   { title: "Karthika Deepam", text: "", image: "/assets/brass-diyas.jpg", alt: "Polished brass standing diyas with lotus bases", href: "/shop?festival=karthika-deepam" },
   { title: "Maha Shivratri", text: "", image: "/assets/shiva.jpg", alt: "Polished brass idol of meditating Lord Shiva", href: "/shop?festival=maha-shivratri" },
+  { title: "Sawan", text: "", image: "", alt: "", href: "/shop?festival=sawan" },
+  { title: "Ugadi", text: "", image: "", alt: "", href: "/shop?festival=ugadi" },
+  { title: "Makar Sankranti", text: "", image: "", alt: "", href: "/shop?festival=makar-sankranti" },
   { title: "Vasant Panchami", text: "", image: "/assets/saraswati.jpg", alt: "Polished brass idol of Goddess Saraswati with a veena", href: "/shop?festival=vasant-panchami" },
   { title: "Ram Navami", text: "", image: "/assets/rama.jpg", alt: "Polished brass idol of standing Lord Rama with a bow", href: "/shop?festival=ram-navami" },
   { title: "Hanuman Jayanti", text: "", image: "/assets/hanuman.jpg", alt: "Polished brass idol of standing Lord Hanuman", href: "/shop?festival=hanuman-jayanti" },
+  { title: "Holi", text: "", image: "", alt: "", href: "/shop?festival=holi" },
+  { title: "Raksha Bandhan", text: "", image: "", alt: "", href: "/shop?festival=raksha-bandhan" },
+  { title: "Karwa Chauth", text: "", image: "", alt: "", href: "/shop?festival=karwa-chauth" },
 ] as const;
 
 /** Shop by Occasion tiles: no longer on the home page (Shop by Festival took their place); kept for reuse. */

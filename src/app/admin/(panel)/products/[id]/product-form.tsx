@@ -77,7 +77,7 @@ export function ProductForm({
             </select>
             {errorText("categoryId")}
           </Field>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field label="Deity" htmlFor="deity">
               <input id="deity" name="deity" defaultValue={value("deity")} maxLength={60} className={inputClass} />
             </Field>
@@ -95,7 +95,7 @@ export function ProductForm({
       </Panel>
 
       <Panel title="Shop card">
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label="Badge (optional)" htmlFor="badge" hint="A short label on the product card.">
             <input id="badge" name="badge" list="badge-options" defaultValue={value("badge")} maxLength={30} className={inputClass} />
             <datalist id="badge-options">

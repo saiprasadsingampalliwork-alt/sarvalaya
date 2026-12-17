@@ -29,6 +29,8 @@ export type FieldSpec = {
   placeholder?: string;
   /** For a button's label and link: both or neither. */
   pair?: string;
+  /** Needed only once this other field is filled in, e.g. a photo's description. */
+  requiredWith?: string;
   /** Photo fields: the frame the photo fills in the shop (see photo-guides.ts). */
   photo?: PhotoGuideKey;
 };
@@ -143,7 +145,7 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
     products: { hint: "When fewer pieces carry the BEST SELLER badge, the second tab is topped up from these categories. The first tab is topped up with the newest pieces.", picked: false, minCount: 4, maxCount: 20 },
   },
   festivals: {
-    intro: "Round festival photos with the name underneath, each opening that festival’s pieces. Rows are centred, so any number looks tidy.",
+    intro: "Round festival photos with the name underneath, each opening that festival’s pieces. A festival without a photo shows a gold emblem. Rows are centred, so any number looks tidy.",
     fields: [eyebrow, { ...title, hint: "Shown centred in spaced capitals, e.g. SHOP BY FESTIVAL." }],
     list: {
       title: "Festivals",
@@ -153,8 +155,8 @@ export const sectionSpecs: Record<HomeSectionKey, SectionSpec> = {
       fields: [
         { key: "title", label: "Name", kind: "text", max: 30, required: true },
         { key: "text", label: "Short line under the name (optional)", kind: "text", max: 40, hint: "e.g. the month, or an offer." },
-        { ...image, photo: "festivalCircle" },
-        { ...imageAlt, key: "alt" },
+        { ...image, label: "Photo (optional)", required: false, photo: "festivalCircle", hint: "Without a photo, the circle shows a gold festival emblem." },
+        { ...imageAlt, key: "alt", required: false, requiredWith: "image" },
         { ...link("Opens"), placeholder: "/shop?festival=diwali" },
       ],
     },
@@ -454,6 +456,7 @@ export function checkSection(key: HomeSectionKey, content: SectionContent): Reco
     for (const field of specs) {
       const message = checkField(field, values[field.key] ?? "");
       if (message) errors[`${prefix}.${field.key}`] = message;
+      if (field.requiredWith && values[field.requiredWith] && !values[field.key]) errors[`${prefix}.${field.key}`] ??= "Fill this in.";
       if (field.pair && !field.required && Boolean(values[field.key]) !== Boolean(values[field.pair])) {
         errors[`${prefix}.${values[field.key] ? field.pair : field.key}`] ??= "Give the button both a text and a link, or leave both empty.";
       }

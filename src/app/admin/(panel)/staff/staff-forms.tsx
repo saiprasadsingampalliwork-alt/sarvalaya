@@ -33,7 +33,7 @@ function AccessFields({ idPrefix, role: startRole, sections }: { idPrefix: strin
       {role === "STAFF" ? (
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-cream">Sections they can use</legend>
-          <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
             {panelSections.map((section) => (
               <label key={section.key} htmlFor={`${idPrefix}-${section.key}`} className="flex items-start gap-3 text-sm">
                 <input id={`${idPrefix}-${section.key}`} type="checkbox" name="sections" value={section.key} defaultChecked={sections.includes(section.key)} className="mt-1 accent-gold" />
@@ -58,7 +58,7 @@ export function NewStaffForm() {
 
   return (
     <form action={action} className="flex max-w-2xl flex-col gap-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Name" htmlFor="new-name">
           <input id="new-name" name="name" required maxLength={80} autoComplete="off" defaultValue={values?.name} aria-invalid={errors.name ? true : undefined} aria-describedby="new-name-error" className={inputClass} />
           <FieldError id="new-name-error" message={errors.name} />

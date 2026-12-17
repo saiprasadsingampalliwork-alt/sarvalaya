@@ -3,7 +3,8 @@
 import { useActionState, useState } from "react";
 import { ConfirmButton, FormMessage } from "../form-bits";
 import { Field, inputClass, outlineButtonClass, primaryButtonClass } from "../ui";
-import { sendAnnouncement, sendTestAnnouncement, stopOffersFor, type AnnounceState } from "./actions";
+import { useBusy } from "@/lib/use-busy";
+import { continueAnnouncement, sendAnnouncement, sendTestAnnouncement, stopAnnouncement, stopOffersFor, type AnnounceState } from "./actions";
 
 export function AnnounceForm({ recipients, language, defaultTemplate }: { recipients: number; language: string; defaultTemplate: string }) {
   const [testState, testAction, testing] = useActionState(sendTestAnnouncement, null as AnnounceState);
@@ -67,4 +68,39 @@ export function AnnounceForm({ recipients, language, defaultTemplate }: { recipi
 
 export function StopOffersButton({ phone }: { phone: string }) {
   return <ConfirmButton label="Stop offers" confirmLabel="Stop" question={`Stop offers to ${phone}?`} onConfirm={() => stopOffersFor(phone)} />;
+}
+
+/** Continue (only once it has stopped part-way) and Stop, for an announcement that hasn't finished. */
+export function AnnouncementControls({ id, stalled }: { id: string; stalled: boolean }) {
+  const lock = useBusy();
+  const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
+  return (
+    <span className="mt-2 flex flex-col items-end gap-1">
+      <span className="flex flex-wrap items-center justify-end gap-3">
+        {stalled ? (
+          <button
+            type="button"
+            disabled={lock.pending}
+            aria-busy={lock.busy === "continue" || undefined}
+            onClick={() => lock.run("continue", async () => setMessage(await continueAnnouncement(id)))}
+            className={outlineButtonClass}
+          >
+            Continue sending
+          </button>
+        ) : null}
+        <ConfirmButton
+          lock={lock}
+          label="Stop"
+          confirmLabel="Stop it"
+          question="Stop sending? Customers not yet sent to won’t get it."
+          onConfirm={async () => {
+            const result = await stopAnnouncement(id);
+            setMessage(result);
+            return result;
+          }}
+        />
+      </span>
+      <FormMessage state={message} />
+    </span>
+  );
 }

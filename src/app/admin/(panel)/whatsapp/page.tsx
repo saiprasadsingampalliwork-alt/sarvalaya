@@ -6,9 +6,10 @@ import { formatDateTime } from "@/lib/admin/orders";
 import { formatMobile } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { templateLanguage, whatsappConfigured } from "@/lib/whatsapp/client";
+import { isStalled } from "@/lib/whatsapp/announcements";
 import { announcementTemplates, orderTemplates, type TemplateSpec } from "@/lib/whatsapp/templates";
 import { EmptyState, PageTitle, Panel } from "../ui";
-import { AnnounceForm, StopOffersButton } from "./announce-form";
+import { AnnounceForm, AnnouncementControls, StopOffersButton } from "./announce-form";
 
 export const metadata: Metadata = { title: "WhatsApp" };
 
@@ -66,7 +67,11 @@ async function Content() {
                 </span>
                 <span className="text-right text-cream/85 tabular-nums">
                   {item.sent} of {item.recipients} sent · {item.delivered} delivered{item.failed ? ` · ${item.failed} failed` : ""}
-                  <span className="block text-cream/60">{item.finishedAt ? "Finished" : "Sending…"}</span>
+                  {item.skipped ? ` · ${item.skipped} left out` : ""}
+                  <span className={isStalled(item) ? "block text-saffron" : "block text-cream/60"}>
+                    {item.finishedAt ? "Finished" : isStalled(item) ? "Stopped part-way. Continue to send to the rest; nobody gets it twice." : "Sending…"}
+                  </span>
+                  {item.finishedAt ? null : <AnnouncementControls id={item.id} stalled={isStalled(item)} />}
                 </span>
               </li>
             ))}
@@ -104,6 +109,7 @@ async function Content() {
           </ol>
           <p>WhatsApp charges for each message the shop starts. Marketing messages cost more than order updates. Replies from customers appear under Messages.</p>
           <p>“Sent” means WhatsApp accepted the message. “Delivered” and “failed” follow from WhatsApp&rsquo;s reports, usually within minutes; a message that doesn&rsquo;t reach an order&rsquo;s customer is noted in that order&rsquo;s history.</p>
+          <p>A long announcement can be cut off part-way by the hosting&rsquo;s time limit. It then shows &ldquo;Stopped part-way&rdquo;: Continue sends only to customers not yet sent to. Anyone it was sending to at that moment is counted as failed rather than sent again, as their message may already have arrived. &ldquo;Left out&rdquo; means they stopped offers after it was queued, or staff stopped it.</p>
         </div>
       </Panel>
 

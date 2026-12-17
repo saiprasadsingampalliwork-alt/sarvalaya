@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteUrl } from "@/config/site";
 import { CATALOG_TAG, getCategoryTree, getFestivals } from "@/lib/catalog";
+import { policyLinks } from "@/content/policies";
 import { prisma } from "@/lib/prisma";
 import { categoryHref, festivalHref } from "@/lib/shop-params";
 
@@ -31,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/festivals`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/contact`, changeFrequency: "monthly", priority: 0.5 },
+    ...policyLinks.map((link) => ({ url: `${base}${link.href}`, changeFrequency: "yearly" as const, priority: 0.3 })),
   ];
 
   const collections: MetadataRoute.Sitemap = [

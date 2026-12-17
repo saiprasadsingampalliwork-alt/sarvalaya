@@ -19,7 +19,8 @@ export function deliveryParagraphs(business: Rules) {
   ];
 
   if (business.returnWindowDays == null) {
-    lines.push("Change-of-mind returns: [PLACEHOLDER]");
+    // TODO_CONFIRM: matches the Returns & refunds page until the family sets a return window.
+    lines.push("Change-of-mind returns aren’t accepted, as idols and pooja items are sacred and personal. Call us before ordering if you are unsure about a size or finish.");
   } else {
     lines.push(`Change-of-mind returns are accepted within ${business.returnWindowDays} days.`);
   }
@@ -43,10 +44,12 @@ export function productPromises(business: Rules): ProductPromise[] {
       text: `Tell us within ${business.damageClaimWindowHours} hours for a replacement or refund.`,
     },
     { icon: "package", title: "Safely packed", text: "Wrapped to arrive unharmed." },
+    // There is no online payment yet: the price and payment are agreed on the confirmation call.
+    // TODO_CONFIRM wording; switch back to card and net banking lines once online payment is added.
     {
-      icon: "secure",
-      title: "Secure payments",
-      text: business.codEnabled ? "UPI, cards, net banking, and cash on delivery." : "UPI, cards, and net banking.",
+      icon: "phone",
+      title: "No payment now",
+      text: business.codEnabled ? "We call to confirm. Pay by UPI, cash on delivery or at the store." : "We call to confirm. Pay by UPI or at the store.",
     },
   ];
 }

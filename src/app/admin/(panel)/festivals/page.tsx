@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "../icons";
 import { EmptyState, PageTitle, primaryButtonClass } from "../ui";
@@ -33,7 +33,7 @@ export default function FestivalsPage({ searchParams }: { searchParams: SearchPa
 }
 
 async function FestivalList({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  await requireSection("festivals");
   const saved = (await searchParams).saved === "1";
   const festivals = await prisma.festival.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],

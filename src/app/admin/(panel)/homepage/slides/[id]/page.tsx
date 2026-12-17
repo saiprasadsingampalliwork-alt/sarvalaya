@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { PageTitle } from "../../../ui";
 import { SlideForm } from "./slide-form";
@@ -26,7 +26,7 @@ export default function SlidePage({ params }: { params: Params }) {
 }
 
 async function EditSlide({ params }: { params: Params }) {
-  await requireStaff();
+  await requireSection("homepage");
   const { id } = await params;
   const slide = id === "new" ? null : await prisma.heroSlide.findUnique({ where: { id } });
   if (id !== "new" && !slide) notFound();

@@ -3,18 +3,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { allowedSections, canUse } from "@/lib/admin/sections";
 import { requireStaff } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { readSettings } from "@/lib/settings";
-import { signOut } from "../auth-actions";
 import { Icon } from "./icons";
 import { PanelNav, PanelNavLinks } from "./panel-nav";
-import { SubmitButton } from "./form-bits";
+import { SignOutButton } from "./sign-out-button";
 
 /**
  * The staff panel's frame: navigation (with counts of what is waiting) and who is signed in.
- * The sign-in check here only decides what to show; each page and action checks again with
- * requireStaff().
+ * The sign-in check here only decides what to show (the menu lists only the sections this person
+ * can use); each page and action checks again with requireSection() or requireOwner().
  */
 export default function PanelLayout({ children }: { children: ReactNode }) {
   return (
@@ -32,7 +32,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
             <ThemeToggle area="staff" />
           </div>
         </div>
-        <Suspense fallback={<PanelNavLinks pathname={null} counts={{}} />}>
+        <Suspense fallback={<PanelNavLinks pathname={null} counts={{}} allowed={[]} />}>
           <NavWithCounts />
         </Suspense>
         <div className="mt-auto hidden px-6 pt-8 pb-6 lg:block">
@@ -50,15 +50,18 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
 
 /** Orders to call, unhandled messages, call-backs ready and low stock, shown as badges in the navigation. */
 async function NavWithCounts() {
-  await requireStaff();
+  const staff = await requireStaff();
+  const allowed: string[] = allowedSections(staff).map((section) => section.key);
+  if (staff.role === "OWNER") allowed.push("staff");
   const { business } = await readSettings();
+  // Only counted for sections this person can open.
   const [orders, messages, callbacks, lowStock] = await Promise.all([
-    prisma.order.count({ where: { status: { in: ["COD_PENDING", "PAID"] } } }),
-    prisma.contactMessage.count({ where: { handledAt: null } }),
-    prisma.stockAlert.count({ where: { notifiedAt: null, product: { isActive: true, stock: { gt: 0 } } } }),
-    prisma.product.count({ where: { isActive: true, variants: { some: { stock: { lte: business.lowStockThreshold } } } } }),
+    canUse(staff, "orders") ? prisma.order.count({ where: { status: { in: ["COD_PENDING", "PAID"] } } }) : undefined,
+    canUse(staff, "messages") ? prisma.contactMessage.count({ where: { handledAt: null } }) : undefined,
+    canUse(staff, "callbacks") ? prisma.stockAlert.count({ where: { notifiedAt: null, product: { isActive: true, stock: { gt: 0 } } } }) : undefined,
+    canUse(staff, "products") ? prisma.product.count({ where: { isActive: true, variants: { some: { stock: { lte: business.lowStockThreshold } } } } }) : undefined,
   ]);
-  return <PanelNav counts={{ orders, messages, callbacks, lowStock }} />;
+  return <PanelNav counts={{ orders, messages, callbacks, lowStock }} allowed={allowed} />;
 }
 
 async function SignedIn() {
@@ -81,11 +84,7 @@ async function SignedIn() {
           <Icon name="external" className="size-4" />
           View the shop
         </Link>
-        <form action={signOut}>
-          <SubmitButton variant="plain" pendingText="Signing out…" className="text-gold underline underline-offset-4">
-            Sign out
-          </SubmitButton>
-        </form>
+        <SignOutButton className="text-gold underline underline-offset-4" />
       </div>
     </div>
   );

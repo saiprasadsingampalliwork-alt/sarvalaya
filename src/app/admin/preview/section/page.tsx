@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HomeSectionView } from "@/components/home/home-section";
 import { readSectionDraft } from "@/lib/admin/section-draft";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { readHomeContent } from "@/lib/home-content";
 import { cleanSection } from "@/lib/home-sections";
 import { readSettings } from "@/lib/settings";
@@ -31,7 +31,7 @@ export default function SectionPreviewPage({ searchParams }: { searchParams: Sea
 }
 
 async function Preview({ searchParams }: { searchParams: SearchParams }) {
-  const staff = await requireStaff();
+  const staff = await requireSection("homepage");
   const { id } = await searchParams;
   const { home } = await readSettings();
   const section = home.sections.find((entry) => entry.id === id);

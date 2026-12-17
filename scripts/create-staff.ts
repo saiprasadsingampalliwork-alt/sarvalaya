@@ -1,5 +1,9 @@
 /**
- * Creates a staff account for the panel at /admin, or sets a new password for an existing one.
+ * Creates an owner account for the panel at /admin, or sets a new password for an existing account.
+ * Owners add everyone else from the panel's Staff page.
+ *
+ * Add --owner to make an existing account an owner again, for example if no owner is left:
+ *   npm run staff:create -- --email owner@example.com --owner
  *
  *   npm run staff:create -- --email owner@example.com --name "Manisha Rathod"
  *
@@ -40,6 +44,7 @@ function askHidden(question: string) {
 async function main() {
   const email = arg("email")?.trim().toLowerCase();
   const name = arg("name")?.trim();
+  const makeOwner = process.argv.includes("--owner");
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Pass --email, for example --email owner@example.com');
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
 
@@ -56,14 +61,15 @@ async function main() {
     const passwordHash = await hashPassword(password);
     if (existing) {
       await prisma.$transaction([
-        prisma.staffUser.update({ where: { email }, data: { passwordHash, isActive: true, failedLogins: 0, lockedUntil: null, ...(name ? { name } : {}) } }),
+        prisma.staffUser.update({ where: { email }, data: { passwordHash, isActive: true, failedLogins: 0, lockedUntil: null, ...(name ? { name } : {}), ...(makeOwner ? { role: "OWNER" as const } : {}) } }),
         // A new password signs out every browser that was signed in with the old one.
         prisma.staffSession.deleteMany({ where: { staffId: existing.id } }),
       ]);
-      console.log(`Updated the password for ${email}.`);
+      console.log(`Updated the password for ${email}${makeOwner ? " and made them an owner" : ""}.`);
     } else {
-      await prisma.staffUser.create({ data: { email, name: name!, passwordHash } });
-      console.log(`Created a staff account for ${name} (${email}). Sign in at /admin.`);
+      // Made by the developer, so an owner, who can then add other staff from the panel's Staff page.
+      await prisma.staffUser.create({ data: { email, name: name!, passwordHash, role: "OWNER" } });
+      console.log(`Created an owner account for ${name} (${email}). Sign in at /admin.`);
     }
   } finally {
     await prisma.$disconnect();

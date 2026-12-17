@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { optionalText, parseSizes, rupees, uniqueSlug } from "@/lib/admin/product-input";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { UploadError, photoFrom, removePhoto, storePhoto } from "@/lib/admin/upload";
 import { prisma } from "@/lib/prisma";
 import { ONE_SIZE, syncProductSummary } from "@/lib/variants";
@@ -36,7 +36,7 @@ async function categoryExists(id: string) {
 
 /** One photo → one draft product, named from the photo's file name. */
 export async function createDraftFromPhoto(formData: FormData): Promise<BulkResult> {
-  await requireStaff();
+  await requireSection("products");
   const name = String(formData.get("name") ?? "").trim().slice(0, 120) || "New piece";
   const categoryId = String(formData.get("categoryId") ?? "");
   if (!(await categoryExists(categoryId))) return { ok: false, message: "Choose a category first." };
@@ -76,7 +76,7 @@ export async function createDraftFromPhoto(formData: FormData): Promise<BulkResu
 
 /** Another photo for a draft (photos named alike, or matched from the spreadsheet). */
 export async function addDraftPhoto(productId: string, formData: FormData): Promise<BulkResult> {
-  await requireStaff();
+  await requireSection("products");
   const product = await prisma.product.findFirst({ where: { id: productId, isDraft: true }, select: { name: true, _count: { select: { images: true } } } });
   if (!product) return { ok: false, message: "This draft no longer exists." };
   let url: string | null;
@@ -103,7 +103,7 @@ const importSchema = z.object({
 
 /** One product from the spreadsheet (its rows become its sizes), saved as a draft. */
 export async function importDraft(json: string): Promise<BulkResult> {
-  await requireStaff();
+  await requireSection("products");
   let raw: { sizes?: unknown } & Record<string, unknown>;
   try {
     raw = JSON.parse(json);
@@ -171,7 +171,7 @@ export type DraftsResult = { ok: boolean; message: string; errors?: Record<strin
 
 /** Saves the drafts table. With `publish`, those drafts also go on the shop if they're complete. */
 export async function saveDrafts(rows: DraftRowInput[], publish: string[] = []): Promise<DraftsResult> {
-  await requireStaff();
+  await requireSection("products");
   if (!Array.isArray(rows) || rows.length > 500) return { ok: false, message: "Too many rows at once." };
   const errors: Record<string, Record<string, string>> = {};
   const fail = (id: string, field: string, message: string) => ((errors[id] ??= {})[field] ??= message);
@@ -254,7 +254,7 @@ export async function saveDrafts(rows: DraftRowInput[], publish: string[] = []):
 
 /** Deletes drafts (never a published product) and their photos. */
 export async function deleteDrafts(ids: string[]): Promise<DraftsResult> {
-  await requireStaff();
+  await requireSection("products");
   const drafts = await prisma.product.findMany({
     where: { id: { in: ids.slice(0, 500) }, isDraft: true, orderItems: { none: {} } },
     select: { id: true, images: { select: { url: true } } },

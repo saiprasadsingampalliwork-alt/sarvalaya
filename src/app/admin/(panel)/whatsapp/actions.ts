@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { mobileSchema } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { hasStopped, recordOutbound, sendTemplate, templateLanguage, whatsappConfigured } from "@/lib/whatsapp/client";
@@ -48,7 +48,7 @@ const recipientsWhere = { offersOptInAt: { not: null }, stoppedAt: null };
 
 /** Sends the announcement to one number first, to see how it looks. */
 export async function sendTestAnnouncement(_previous: AnnounceState, formData: FormData): Promise<AnnounceState> {
-  const staff = await requireStaff();
+  const staff = await requireSection("whatsapp");
   const parsed = read(formData);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
   const phone = mobileSchema.safeParse(String(formData.get("testPhone") ?? ""));
@@ -64,7 +64,7 @@ export async function sendTestAnnouncement(_previous: AnnounceState, formData: F
 
 /** Sends the announcement to everyone who agreed to offers. */
 export async function sendAnnouncement(_previous: AnnounceState, formData: FormData): Promise<AnnounceState> {
-  const staff = await requireStaff();
+  const staff = await requireSection("whatsapp");
   const parsed = read(formData);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
   if (!whatsappConfigured()) return { ok: false, message: "WhatsApp isn't set up yet, so nothing can be sent. See “Setting up” below." };
@@ -109,7 +109,7 @@ export async function sendAnnouncement(_previous: AnnounceState, formData: FormD
 
 /** Stops offers for a customer who asked for that by phone or in person. */
 export async function stopOffersFor(phone: string) {
-  await requireStaff();
+  await requireSection("whatsapp");
   await declineOffers(phone);
   revalidatePath("/admin/whatsapp");
   return { ok: true, message: "Stopped." };

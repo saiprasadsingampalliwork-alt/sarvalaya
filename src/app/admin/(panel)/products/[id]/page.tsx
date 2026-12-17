@@ -3,10 +3,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { canUse } from "@/lib/admin/sections";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "../../icons";
-import { Panel } from "../../ui";
+import { Panel, SectionLink } from "../../ui";
 import { PhotoManager } from "./photo-manager";
 import { ProductForm } from "./product-form";
 
@@ -29,7 +30,7 @@ export default function EditProductPage({ params, searchParams }: { params: Para
 }
 
 async function EditProduct({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  await requireStaff();
+  const staff = await requireSection("products");
   const { id } = await params;
   const created = (await searchParams).created === "1";
   const creating = id === "new";
@@ -115,9 +116,9 @@ async function EditProduct({ params, searchParams }: { params: Params; searchPar
             {product._count.stockAlerts > 0 ? (
               <>
                 {" · "}
-                <Link href="/admin/call-backs" className="text-saffron underline underline-offset-2">
+                <SectionLink show={canUse(staff, "callbacks")} href="/admin/call-backs" className="text-saffron underline underline-offset-2">
                   {product._count.stockAlerts} waiting for it to come back
-                </Link>
+                </SectionLink>
               </>
             ) : null}
           </p>

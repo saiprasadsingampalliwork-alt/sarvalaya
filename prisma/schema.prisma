@@ -358,6 +358,10 @@ model StaffUser {
   /// scrypt hash with its salt (see src/lib/admin/password.ts). Never the password itself.
   passwordHash String
   isActive     Boolean        @default(true)
+  /// Owners can use every section and manage staff; staff use only the sections listed below.
+  role         StaffRole      @default(STAFF)
+  /// Panel sections a STAFF member may use (keys from src/lib/admin/access.ts). Ignored for owners.
+  sections     String[]       @default([])
   createdAt    DateTime       @default(now())
   lastLoginAt  DateTime?
   /// Wrong passwords in a row; after five the account is locked for 15 minutes.
@@ -368,6 +372,11 @@ model StaffUser {
 }
 
 /// A signed-in browser. The cookie holds a random token; only its SHA-256 hash is stored here.
+enum StaffRole {
+  OWNER
+  STAFF
+}
+
 model StaffSession {
   id        String    @id @default(cuid())
   tokenHash String    @unique

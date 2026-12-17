@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
 import { scheduleText, toShopInput } from "@/lib/admin/schedule";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { readHomeContent } from "@/lib/home-content";
 import { defaultHomeContent, sectionSpecs } from "@/lib/home-sections";
 import { prisma } from "@/lib/prisma";
@@ -32,7 +32,7 @@ export default function SectionPage({ params, searchParams }: { params: Params; 
 }
 
 async function EditSection({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
-  await requireStaff();
+  await requireSection("homepage");
   const [{ key: id }, { copied }] = await Promise.all([params, searchParams]);
   const { home } = await readSettings();
   const instance = home.sections.find((section) => section.id === id);

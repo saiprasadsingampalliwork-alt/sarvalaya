@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { UploadError, photoFrom, removePhoto, storePhoto } from "@/lib/admin/upload";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { prisma } from "@/lib/prisma";
@@ -43,7 +43,7 @@ const announcementSchema = z.object({
 });
 
 export async function saveAnnouncement(_previous: FormState | null, formData: FormData): Promise<FormState> {
-  await requireStaff();
+  await requireSection("homepage");
   const parsed = announcementSchema.safeParse({ text: formData.get("text") ?? "", href: formData.get("href") ?? "" });
   const enabled = formData.get("enabled") === "on";
   if (!parsed.success) return { ok: false, message: "Please check the highlighted fields.", errors: fieldErrors(parsed.error.issues) };
@@ -58,7 +58,7 @@ export async function saveAnnouncement(_previous: FormState | null, formData: Fo
 // Home page sections
 
 export async function saveSections(_previous: FormState | null, formData: FormData): Promise<FormState> {
-  await requireStaff();
+  await requireSection("homepage");
   const { home } = await readSettings();
   const byId = new Map(home.sections.map((section) => [section.id, section]));
   const order = String(formData.get("order") ?? "")
@@ -106,7 +106,7 @@ const isoTime = (value: string | null) => (value && !Number.isNaN(Date.parse(val
  * `file:fields.image` or `file:items.2.image`.
  */
 export async function saveSectionContent(id: string, formData: FormData): Promise<SectionState> {
-  const staff = await requireStaff();
+  const staff = await requireSection("homepage");
   const { home } = await readSettings();
   const instance = home.sections.find((section) => section.id === id);
   if (!instance) return { ok: false, message: "This section no longer exists. It may have been deleted in another tab." };
@@ -200,7 +200,7 @@ export async function saveSectionContent(id: string, formData: FormData): Promis
 
 /** Keeps the editor's unsaved changes for the live preview. */
 export async function storeSectionDraft(id: string, content: string) {
-  const staff = await requireStaff();
+  const staff = await requireSection("homepage");
   // A section's content is small; anything larger isn't from the editor.
   if (content.length > 200_000) return;
   try {
@@ -212,7 +212,7 @@ export async function storeSectionDraft(id: string, content: string) {
 
 /** Copies a section (its content) to just below it, switched off, and opens the copy. */
 export async function duplicateSection(id: string) {
-  await requireStaff();
+  await requireSection("homepage");
   const { home } = await readSettings();
   const index = home.sections.findIndex((section) => section.id === id);
   if (index < 0) return;
@@ -228,7 +228,7 @@ export async function duplicateSection(id: string) {
 
 /** Deletes a copied section. The originals can only be switched off. */
 export async function deleteSection(id: string): Promise<FormState> {
-  await requireStaff();
+  await requireSection("homepage");
   const { home } = await readSettings();
   const section = home.sections.find((entry) => entry.id === id);
   if (!section) return { ok: true, message: "Already deleted." };
@@ -264,7 +264,7 @@ const slideSchema = z
   });
 
 export async function saveSlide(_previous: FormState | null, formData: FormData): Promise<FormState> {
-  await requireStaff();
+  await requireSection("homepage");
   const id = String(formData.get("id") ?? "");
   const raw = Object.fromEntries([...formData.entries()].filter(([, value]) => typeof value === "string")) as Record<string, string>;
   const parsed = slideSchema.safeParse(raw);
@@ -309,7 +309,7 @@ export async function saveSlide(_previous: FormState | null, formData: FormData)
 }
 
 export async function moveSlide(id: string, direction: "up" | "down") {
-  await requireStaff();
+  await requireSection("homepage");
   const slides = await prisma.heroSlide.findMany({ orderBy: [{ sortOrder: "asc" }, { updatedAt: "asc" }], select: { id: true } });
   const index = slides.findIndex((slide) => slide.id === id);
   const swap = direction === "up" ? index - 1 : index + 1;
@@ -321,7 +321,7 @@ export async function moveSlide(id: string, direction: "up" | "down") {
 }
 
 export async function setSlideActive(id: string, isActive: boolean): Promise<FormState> {
-  await requireStaff();
+  await requireSection("homepage");
   if (!isActive && (await prisma.heroSlide.count({ where: { isActive: true, id: { not: id } } })) === 0) {
     return { ok: false, message: "The home page needs at least one slide switched on." };
   }
@@ -332,7 +332,7 @@ export async function setSlideActive(id: string, isActive: boolean): Promise<For
 }
 
 export async function deleteSlide(id: string): Promise<FormState> {
-  await requireStaff();
+  await requireSection("homepage");
   const slide = await prisma.heroSlide.findUnique({ where: { id } });
   if (!slide) return { ok: true, message: "Already deleted." };
   if (slide.isActive && (await prisma.heroSlide.count({ where: { isActive: true } })) <= 1) {

@@ -1,10 +1,12 @@
+import { canUse } from "@/lib/admin/sections";
 import { getStaff } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 
-/** Every newsletter subscriber as a CSV file, for Mailchimp, Brevo or a spreadsheet. Staff only. */
+/** Every newsletter subscriber as a CSV file, for Mailchimp, Brevo or a spreadsheet. Staff with the Subscribers section only. */
 export async function GET() {
   const staff = await getStaff();
   if (!staff) return new Response("Sign in to the staff panel first.", { status: 401 });
+  if (!canUse(staff, "subscribers")) return new Response("You don't have access to subscribers.", { status: 403 });
 
   const subscribers = await prisma.newsletterSubscriber.findMany({ orderBy: { email: "asc" }, select: { email: true, confirmedAt: true } });
   // Quote every value and neutralise spreadsheet formulas (=, +, -, @).

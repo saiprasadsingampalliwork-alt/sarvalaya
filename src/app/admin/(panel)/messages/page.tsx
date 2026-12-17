@@ -4,11 +4,12 @@ import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { topicLabel } from "@/content/contact";
 import { formatDateTime, telHref, whatsappHref } from "@/lib/admin/orders";
-import { requireStaff } from "@/lib/admin/session";
+import { canUse } from "@/lib/admin/sections";
+import { requireSection } from "@/lib/admin/session";
 import { cn } from "@/lib/cn";
 import { formatMobile } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
-import { EmptyState, PageTitle, outlineButtonClass } from "../ui";
+import { EmptyState, outlineButtonClass, PageTitle, SectionLink } from "../ui";
 import { HandledButton } from "./handled-button";
 
 export const metadata: Metadata = { title: "Messages" };
@@ -27,7 +28,7 @@ export default function MessagesPage({ searchParams }: { searchParams: SearchPar
 }
 
 async function MessageList({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  const staff = await requireSection("messages");
   const done = (await searchParams).show === "handled";
 
   const messages = await prisma.contactMessage.findMany({
@@ -86,9 +87,9 @@ async function MessageList({ searchParams }: { searchParams: SearchParams }) {
                     <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-cream/85">{topicLabel(message.topic)}</span>
                     {message.orderNumber ? (
                       orders.has(message.orderNumber) ? (
-                        <Link href={`/admin/orders/${message.orderNumber}`} className="rounded-full border border-gold px-2.5 py-0.5 text-xs font-semibold text-gold hover:bg-gold hover:text-ground">
+                        <SectionLink show={canUse(staff, "orders")} href={`/admin/orders/${message.orderNumber}`} className="rounded-full border border-gold px-2.5 py-0.5 text-xs font-semibold text-gold hover:bg-gold hover:text-ground">
                           {message.orderNumber}
-                        </Link>
+                        </SectionLink>
                       ) : (
                         <span className="rounded-full border border-line px-2.5 py-0.5 text-xs text-cream/70" title="No order has this number">
                           {message.orderNumber} (not found)

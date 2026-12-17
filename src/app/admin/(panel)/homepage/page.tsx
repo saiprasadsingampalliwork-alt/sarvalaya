@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { scheduleText } from "@/lib/admin/schedule";
 import { readSettings, sectionName } from "@/lib/settings";
@@ -35,7 +35,7 @@ export default function HomepageEditor({ searchParams }: { searchParams: SearchP
 }
 
 async function Editor({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  await requireSection("homepage");
   const saved = (await searchParams).saved;
   const now = new Date();
   const [settings, slides] = await Promise.all([readSettings(), prisma.heroSlide.findMany({ orderBy: [{ sortOrder: "asc" }, { updatedAt: "asc" }] })]);

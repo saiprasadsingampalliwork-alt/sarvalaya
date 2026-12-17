@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { formatDate } from "@/lib/admin/orders";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { describeCoupon } from "@/lib/coupons";
 import { formatINR } from "@/lib/format-inr";
 import { prisma } from "@/lib/prisma";
@@ -37,7 +37,7 @@ export default function DiscountsPage({ searchParams }: { searchParams: SearchPa
 }
 
 async function CouponList({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  await requireSection("discounts");
   const saved = (await searchParams).saved === "1";
   const [coupons, totals] = await Promise.all([
     prisma.coupon.findMany({ orderBy: [{ isActive: "desc" }, { createdAt: "desc" }] }),

@@ -7,7 +7,7 @@ import { CATALOG_TAG } from "@/lib/catalog";
 import { readContact, stepRules, type Method, type OrderStep } from "@/lib/admin/orders";
 import { emailCustomerAboutOrder, type OrderEmailKind } from "@/lib/email/order-emails";
 import { whatsappCustomerAboutOrder } from "@/lib/whatsapp/order-messages";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { syncProductSummary, withSize } from "@/lib/variants";
 
@@ -36,7 +36,7 @@ const doneMessage: Record<OrderStep, string> = {
 
 /** Moves an order one step along (or cancels it), keeping stock in step with it. */
 export async function advanceOrder(_previous: OrderActionState | null, formData: FormData): Promise<OrderActionState> {
-  const staff = await requireStaff();
+  const staff = await requireSection("orders");
   const parsed = stepSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, message: "Please check the details and try again." };
 
@@ -136,7 +136,7 @@ const noteSchema = z.object({ number: z.string().trim().min(1).max(40), note: z.
 
 /** Adds a note to the order's history, e.g. what was agreed on the call. */
 export async function addOrderNote(_previous: OrderActionState | null, formData: FormData): Promise<OrderActionState> {
-  const staff = await requireStaff();
+  const staff = await requireSection("orders");
   const parsed = noteSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Write a note first." };
 

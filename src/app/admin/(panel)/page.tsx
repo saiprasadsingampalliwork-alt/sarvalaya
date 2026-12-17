@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
 import { formatDateTime, readContact } from "@/lib/admin/orders";
+import { allowedSections, canUse, type PanelSection } from "@/lib/admin/sections";
 import { requireStaff } from "@/lib/admin/session";
 import { startOfIndianDay } from "@/lib/admin/time";
 import { cn } from "@/lib/cn";
@@ -12,7 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { readSettings } from "@/lib/settings";
 import { DailyBars, StackedBar, type DayPoint } from "./charts";
 import { Icon, type IconName } from "./icons";
-import { EmptyState, Panel, StatusBadge } from "./ui";
+import { EmptyState, Panel, SectionLink, StatusBadge } from "./ui";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -48,6 +50,8 @@ function change(now: number, before: number) {
 
 async function Overview({ searchParams }: { searchParams: SearchParams }) {
   const staff = await requireStaff();
+  // Signing in lands here; staff without the overview go to the first section they can use.
+  if (!canUse(staff, "overview")) redirect(allowedSections(staff)[0]?.href ?? "/admin/no-access");
   const { business } = await readSettings();
   const requested = (await searchParams).period;
   const period = periods.find((item) => item.key === requested) ?? periods[1];
@@ -127,19 +131,21 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
     { label: "Customers", value: String(Number(customers[0]?.count ?? 0)), delta: null, icon: "customers" },
   ];
 
-  const todo: { label: string; value: number; href: string; hint: string; icon: IconName }[] = [
-    { label: "To call", value: waitingCount("COD_PENDING", "PAID"), href: "/admin/orders?tab=to-call", hint: "Agree the charge and payment", icon: "callbacks" },
-    { label: "To pack", value: waitingCount("CONFIRMED"), href: "/admin/orders?tab=to-pack", hint: "Confirmed, not packed", icon: "products" },
-    { label: "To ship or hand over", value: waitingCount("PACKED"), href: "/admin/orders?tab=to-send", hint: "Packed or at the store", icon: "orders" },
-    { label: "Call-backs ready", value: readyCallbacks, href: "/admin/call-backs", hint: `${waitingCallbacks} waiting in all`, icon: "alert" },
+  const todo: { label: string; value: number; href: string; hint: string; icon: IconName; section: PanelSection }[] = [
+    { label: "To call", value: waitingCount("COD_PENDING", "PAID"), href: "/admin/orders?tab=to-call", hint: "Agree the charge and payment", icon: "callbacks", section: "orders" },
+    { label: "To pack", value: waitingCount("CONFIRMED"), href: "/admin/orders?tab=to-pack", hint: "Confirmed, not packed", icon: "products", section: "orders" },
+    { label: "To ship or hand over", value: waitingCount("PACKED"), href: "/admin/orders?tab=to-send", hint: "Packed or at the store", icon: "orders", section: "orders" },
+    { label: "Call-backs ready", value: readyCallbacks, href: "/admin/call-backs", hint: `${waitingCallbacks} waiting in all`, icon: "alert", section: "callbacks" },
   ];
 
-  const quick: { label: string; href: string; icon: IconName }[] = [
-    { label: "Add a product", href: "/admin/products/new", icon: "plus" },
-    { label: "Edit the homepage", href: "/admin/homepage", icon: "homepage" },
-    { label: "New discount code", href: "/admin/discounts/new", icon: "discounts" },
-    { label: "Store settings", href: "/admin/settings", icon: "settings" },
-  ];
+  const quick = (
+    [
+      { label: "Add a product", href: "/admin/products/new", icon: "plus", section: "products" },
+      { label: "Edit the homepage", href: "/admin/homepage", icon: "homepage", section: "homepage" },
+      { label: "New discount code", href: "/admin/discounts/new", icon: "discounts", section: "discounts" },
+      { label: "Store settings", href: "/admin/settings", icon: "settings", section: "settings" },
+    ] satisfies { label: string; href: string; icon: IconName; section: PanelSection }[]
+  ).filter((item) => canUse(staff, item.section));
 
   return (
     <div className="flex flex-col gap-7">
@@ -167,7 +173,8 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
       <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {todo.map((tile) => (
           <li key={tile.label}>
-            <Link
+            <SectionLink
+              show={canUse(staff, tile.section)}
               href={tile.href}
               className={cn(
                 "flex h-full items-start gap-3 rounded-[6px] border p-4 transition-colors sm:p-5",
@@ -182,7 +189,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
                 <span className={cn("block font-serif text-3xl leading-tight font-bold", tile.value > 0 ? "text-saffron" : "text-cream")}>{tile.value}</span>
                 <span className="block text-xs text-cream/60">{tile.hint}</span>
               </span>
-            </Link>
+            </SectionLink>
           </li>
         ))}
       </ul>
@@ -242,14 +249,14 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
                 const image = product.images[0];
                 return (
                   <li key={row.productId}>
-                    <Link href={`/admin/products/${product.id}`} className="flex items-center gap-3 hover:text-gold">
+                    <SectionLink show={canUse(staff, "products")} href={`/admin/products/${product.id}`} className="flex items-center gap-3 hover:text-gold">
                       <span className="w-4 text-sm text-cream/50">{index + 1}</span>
                       <span className="relative size-10 shrink-0 overflow-hidden rounded-[3px] bg-paper">
                         {image ? <Image src={image.url} alt="" fill sizes="40px" className="object-cover" /> : null}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm text-cream">{product.name}</span>
                       <span className="text-sm font-semibold text-cream">{row._sum.quantity} sold</span>
-                    </Link>
+                    </SectionLink>
                   </li>
                 );
               })}
@@ -257,21 +264,21 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
           )}
         </Panel>
 
-        <Panel title={`Low stock (${business.lowStockThreshold} or fewer)`} className="rounded-[6px]" action={<Link href="/admin/products?show=low" className="text-sm text-gold underline underline-offset-4">All</Link>}>
+        <Panel title={`Low stock (${business.lowStockThreshold} or fewer)`} className="rounded-[6px]" action={canUse(staff, "products") ? <Link href="/admin/products?show=low" className="text-sm text-gold underline underline-offset-4">All</Link> : undefined}>
           {lowStock.length === 0 ? (
             <EmptyState>Every piece has more than {business.lowStockThreshold} in stock.</EmptyState>
           ) : (
             <ul className="divide-y divide-line">
               {lowStock.map((variant) => (
                 <li key={variant.id}>
-                  <Link href={`/admin/products/${variant.product.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-gold">
+                  <SectionLink show={canUse(staff, "products")} href={`/admin/products/${variant.product.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-gold">
                     <span className="min-w-0 flex-1 truncate">
                       {variant.product.name}
                       {variant.product._count.variants > 1 ? <span className="text-cream/60">, {variant.sizeLabel}</span> : null}
                     </span>
                     {variant.product._count.stockAlerts > 0 ? <span className="text-xs text-cream/65">{variant.product._count.stockAlerts} waiting</span> : null}
                     <span className={variant.stock === 0 ? "font-semibold text-saffron" : "font-semibold text-cream"}>{variant.stock === 0 ? "Sold out" : `${variant.stock} left`}</span>
-                  </Link>
+                  </SectionLink>
                 </li>
               ))}
             </ul>
@@ -280,7 +287,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <Panel title="Latest orders" className="rounded-[6px]" action={<Link href="/admin/orders?tab=all" className="text-sm text-gold underline underline-offset-4">All orders</Link>}>
+        <Panel title="Latest orders" className="rounded-[6px]" action={canUse(staff, "orders") ? <Link href="/admin/orders?tab=all" className="text-sm text-gold underline underline-offset-4">All orders</Link> : undefined}>
           {recent.length === 0 ? (
             <EmptyState>No orders yet. They appear here as soon as a customer places one.</EmptyState>
           ) : (
@@ -289,7 +296,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
                 const contact = readContact(order.addressSnapshot);
                 return (
                   <li key={order.number}>
-                    <Link href={`/admin/orders/${order.number}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:text-gold">
+                    <SectionLink show={canUse(staff, "orders")} href={`/admin/orders/${order.number}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:text-gold">
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-band text-sm font-semibold text-gold">{contact.name.slice(0, 1).toUpperCase()}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-cream">{contact.name}</span>
@@ -301,7 +308,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
                         <StatusBadge status={order.status} method={contact.method} />
                         <span className="text-sm text-cream/85">{formatINR(order.totalPaise)}</span>
                       </span>
-                    </Link>
+                    </SectionLink>
                   </li>
                 );
               })}
@@ -309,6 +316,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
           )}
         </Panel>
 
+        {quick.length > 0 ? (
         <Panel title="Quick actions" className="rounded-[6px]">
           <ul className="grid grid-cols-2 gap-2.5">
             {quick.map((action) => (
@@ -321,6 +329,7 @@ async function Overview({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </ul>
         </Panel>
+        ) : null}
       </div>
     </div>
   );

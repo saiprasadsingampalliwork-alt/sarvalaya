@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { formatDateTime } from "@/lib/admin/orders";
 import { requireStaff } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
-import { signOut } from "../../auth-actions";
-import { SubmitButton } from "../form-bits";
+import { SignOutButton } from "../sign-out-button";
 import { PageTitle, Panel } from "../ui";
 import { PasswordForm } from "./password-form";
 
@@ -24,22 +24,20 @@ export default function AccountPage() {
 
 async function Account() {
   const staff = await requireStaff();
-  const team = await prisma.staffUser.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, email: true, isActive: true, lastLoginAt: true } });
+  // Only owners see who else has an account; staff from outside the family needn't see everyone's email.
+  const team = staff.role === "OWNER" ? await prisma.staffUser.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, email: true, isActive: true, lastLoginAt: true } }) : [];
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2">
       <Panel title="You">
         <p className="text-lg font-semibold text-cream">{staff.name}</p>
         <p className="text-sm text-cream/75">{staff.email}</p>
-        <form action={signOut} className="mt-4">
-          <SubmitButton variant="outline" pendingText="Signing out…">
-            Sign out
-          </SubmitButton>
-        </form>
+        <SignOutButton variant="outline" className="mt-4" />
       </Panel>
       <Panel title="Change your password">
         <PasswordForm />
       </Panel>
+      {staff.role === "OWNER" ? (
       <Panel title="Staff accounts" className="xl:col-span-2">
         <ul className="divide-y divide-line">
           {team.map((person) => (
@@ -53,8 +51,15 @@ async function Account() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-cream/65">To add someone or reset a forgotten password, ask the developer for now.</p>
+        <p className="mt-3 text-xs text-cream/65">
+          To add someone, choose what they can use or reset a forgotten password, go to{" "}
+          <Link href="/admin/staff" className="text-gold underline underline-offset-4">
+            Staff
+          </Link>
+          .
+        </p>
       </Panel>
+      ) : null}
     </div>
   );
 }

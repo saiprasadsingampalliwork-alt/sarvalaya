@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { COUPONS_TAG, normaliseCode } from "@/lib/coupons";
 import { prisma } from "@/lib/prisma";
 
@@ -59,7 +59,7 @@ const schema = z
   });
 
 export async function saveCoupon(_previous: CouponState | null, formData: FormData): Promise<CouponState> {
-  await requireStaff();
+  await requireSection("discounts");
   const raw = Object.fromEntries(formData) as Record<string, string>;
   const id = raw.id ?? "";
   const parsed = schema.safeParse({
@@ -116,7 +116,7 @@ export async function saveCoupon(_previous: CouponState | null, formData: FormDa
 }
 
 export async function setCouponActive(id: string, isActive: boolean) {
-  await requireStaff();
+  await requireSection("discounts");
   await prisma.coupon.updateMany({ where: { id }, data: { isActive } });
   revalidatePath("/admin/discounts");
   updateTag(COUPONS_TAG);
@@ -124,7 +124,7 @@ export async function setCouponActive(id: string, isActive: boolean) {
 
 /** Deletes a code nobody has used yet; used codes stay for the order history and can be switched off. */
 export async function deleteCoupon(id: string): Promise<CouponState> {
-  await requireStaff();
+  await requireSection("discounts");
   const coupon = await prisma.coupon.findUnique({ where: { id }, select: { usedCount: true } });
   if (!coupon) return { ok: true, message: "Already deleted." };
   if (coupon.usedCount > 0) return { ok: false, message: "Orders have used this code, so it can only be switched off." };

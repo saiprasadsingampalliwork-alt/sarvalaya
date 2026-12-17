@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import type { Prisma } from "@/generated/prisma/client";
 import { findTab, formatDateTime, orderTabs, readContact } from "@/lib/admin/orders";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/format-inr";
 import { prisma } from "@/lib/prisma";
@@ -43,7 +43,7 @@ async function searchIds(q: string) {
 }
 
 async function OrderList({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  await requireSection("orders");
   const params = await searchParams;
   const q = (params.q ?? "").trim().slice(0, 80);
   // A search looks through every order, whatever tab is open.

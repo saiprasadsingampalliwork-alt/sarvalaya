@@ -48,14 +48,15 @@ export async function hasOrderedBefore(buyer: Buyer) {
   return rows.length > 0;
 }
 
-export type CouponCheck = { ok: true; coupon: Coupon; discountPaise: number } | { ok: false; message: string };
+/** `unknown` is set when no such code is switched on: what someone guessing codes would mostly see. */
+export type CouponCheck = { ok: true; coupon: Coupon; discountPaise: number } | { ok: false; message: string; unknown?: boolean };
 
 /** Whether a code can be used on an order of this subtotal right now, and for how much. */
 export async function checkCoupon(code: string, subtotalPaise: number, buyer: Buyer = {}, now = new Date()): Promise<CouponCheck> {
   const normalised = normaliseCode(code);
   if (!normalised) return { ok: false, message: "Enter a discount code." };
   const coupon = await prisma.coupon.findUnique({ where: { code: normalised } });
-  if (!coupon || !coupon.isActive) return { ok: false, message: "That code isn’t valid." };
+  if (!coupon || !coupon.isActive) return { ok: false, message: "That code isn’t valid.", unknown: true };
   if (coupon.startsAt && coupon.startsAt > now) return { ok: false, message: "That code isn’t active yet." };
   if (coupon.endsAt && coupon.endsAt < now) return { ok: false, message: "That code has expired." };
   if (coupon.maxUses != null && coupon.usedCount >= coupon.maxUses) return { ok: false, message: "That code has been fully used." };

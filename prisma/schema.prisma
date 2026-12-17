@@ -554,3 +554,14 @@ model WhatsappInbound {
 
   @@index([receivedAt])
 }
+
+/// A discount code tried at checkout, kept for a day to slow down guessing (src/lib/coupon-attempts.ts).
+/// `key` is a hash of the visitor's cart cookie or of their internet address, never the address itself.
+model CouponAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@index([createdAt])
+}

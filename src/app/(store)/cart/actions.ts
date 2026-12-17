@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { checkCoupon } from "@/lib/coupons";
+import { startCouponTry, tooManyCodesMessage } from "@/lib/coupon-attempts";
+import { checkCoupon, type Buyer, type CouponCheck } from "@/lib/coupons";
 import { emailCustomerAboutOrder, emailShopAboutNewOrder } from "@/lib/email/order-emails";
 import { formatINR } from "@/lib/format-inr";
 import { readSettings } from "@/lib/settings";
@@ -25,6 +26,15 @@ async function ownLine(itemId: string) {
     where: { id: itemId, cart: { sessionId } },
     select: { id: true, variant: { select: { stock: true } } },
   });
+}
+
+/** Checks a code, counting it towards this visitor's limit on wrong codes (see coupon-attempts). */
+async function checkCouponLimited(code: string, subtotalPaise: number, buyer: Buyer): Promise<CouponCheck> {
+  const attempt = await startCouponTry();
+  if (attempt.blocked) return { ok: false, message: tooManyCodesMessage };
+  const result = await checkCoupon(code, subtotalPaise, buyer);
+  await attempt.finish(!result.ok && Boolean(result.unknown));
+  return result;
 }
 
 function refresh() {
@@ -138,7 +148,7 @@ export async function placeOrderRequest(_previous: OrderRequestState | null, for
   // A discount code applied at checkout is checked again here, as it may have run out since. A
   // first-order code is checked against the account and the mobile number and email given here.
   const code = String(formData.get("coupon") ?? "");
-  const coupon = code ? await checkCoupon(code, subtotalPaise, { customerId: customer?.id, phone, email }) : null;
+  const coupon = code ? await checkCouponLimited(code.slice(0, 40), subtotalPaise, { customerId: customer?.id, phone, email }) : null;
   if (coupon && !coupon.ok) return { message: `The discount code can’t be used: ${coupon.message} Remove it to place the order without it.`, errors: {}, values };
   const discountPaise = coupon?.ok ? coupon.discountPaise : 0;
 
@@ -218,7 +228,7 @@ export async function applyCoupon(code: string): Promise<CouponResult> {
   // Signed in, a first-order code is checked against the account now; otherwise when ordering,
   // once the mobile number and email are known.
   const customer = await getCustomer();
-  const result = await checkCoupon(code.slice(0, 40), subtotalPaise, customer ? { customerId: customer.id, phone: customer.phone, email: customer.email } : {});
+  const result = await checkCouponLimited(code.slice(0, 40), subtotalPaise, customer ? { customerId: customer.id, phone: customer.phone, email: customer.email } : {});
   if (!result.ok) return { ok: false, message: result.message };
   const later = result.coupon.firstOrderOnly && !customer ? " It’s for a first order, checked when you place the order." : "";
   return { ok: true, message: `${result.coupon.code} applied: ${formatINR(result.discountPaise)} off.${later}`, code: result.coupon.code, discountPaise: result.discountPaise };

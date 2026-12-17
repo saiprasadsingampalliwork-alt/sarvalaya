@@ -46,15 +46,15 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: "Customers", value: String(all.length) },
           { label: "Came back for more", value: all.length ? `${repeat} (${Math.round((repeat / all.length) * 100)}%)` : "0" },
           { label: "Average spent", value: all.length ? formatINR(Math.round(spent / all.length)) : formatINR(0) },
         ].map((tile) => (
-          <div key={tile.label} className="rounded-[6px] border border-line bg-band/60 p-4">
-            <dt className="text-xs tracking-[0.15em] text-cream/60 uppercase">{tile.label}</dt>
-            <dd className="mt-1 font-serif text-3xl font-bold text-cream tabular-nums">{tile.value}</dd>
+          <div key={tile.label} className="rounded-[6px] border border-line bg-band/60 p-3 sm:p-4">
+            <dt className="text-[0.7rem] leading-snug tracking-[0.1em] text-cream/60 uppercase sm:text-xs sm:tracking-[0.15em]">{tile.label}</dt>
+            <dd className="mt-1 font-serif text-xl font-bold text-cream tabular-nums sm:text-3xl">{tile.value}</dd>
           </div>
         ))}
       </dl>
@@ -80,7 +80,44 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
       {shown.length === 0 ? (
         <EmptyState>{all.length === 0 ? "No customers yet. They appear here after their first order." : "Nobody matches that search."}</EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-[6px] border border-line">
+        <>
+        {/* Phones: one card per customer. Wider screens: the table. */}
+        <ul className="flex flex-col gap-2.5 md:hidden">
+          {shown.map((customer) => (
+            <li key={customer.phone} className="rounded-[4px] border border-line bg-band/50 p-3">
+              <div className="flex items-start justify-between gap-3">
+                <span className="min-w-0">
+                  <Link href={`/admin/customers/${customer.phone}`} className="block truncate font-semibold text-cream hover:text-gold">
+                    {customer.name}
+                  </Link>
+                  <span className="block text-xs text-cream/60">{customer.phone}</span>
+                  {customer.email ? <span className="block truncate text-xs text-cream/60">{customer.email}</span> : null}
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-semibold text-cream tabular-nums">{formatINR(customer.spentPaise)}</span>
+                  <span className="block text-xs text-cream/60 tabular-nums">
+                    {customer.orders} order{customer.orders === 1 ? "" : "s"}
+                    {customer.orders > 1 ? <span className="ml-1.5 rounded-full bg-gold/15 px-1.5 text-[0.65rem] text-gold">repeat</span> : null}
+                  </span>
+                </span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-3 border-t border-line/60 pt-2 text-xs">
+                <span className="text-cream/70">
+                  {customer.city ?? "Pickup"} · {formatDate(customer.lastOrderAt)}
+                </span>
+                <span className="flex gap-4">
+                  <a href={telHref(customer.phone)} className="inline-flex min-h-9 items-center text-gold underline underline-offset-4">
+                    Call
+                  </a>
+                  <a href={whatsappHref(customer.phone, `Namaste ${customer.name.split(" ")[0]}, this is Sarvalaya.`)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-gold underline underline-offset-4">
+                    WhatsApp
+                  </a>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto rounded-[6px] border border-line md:block">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-band/80 text-xs tracking-[0.12em] text-cream/60 uppercase">
               <tr>
@@ -128,6 +165,7 @@ async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   );

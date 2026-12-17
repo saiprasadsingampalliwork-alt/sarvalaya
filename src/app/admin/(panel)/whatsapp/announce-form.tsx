@@ -15,7 +15,7 @@ export function AnnounceForm({ recipients, language, defaultTemplate }: { recipi
 
   return (
     <form className="flex flex-col gap-4" onSubmit={() => setConfirming(false)}>
-      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
         <Field label="Template name" htmlFor="wa-template" hint="Exactly as approved in WhatsApp Manager, in the Marketing category.">
           <input id="wa-template" name="template" defaultValue={defaultTemplate} required className={inputClass} autoComplete="off" spellCheck={false} />
         </Field>

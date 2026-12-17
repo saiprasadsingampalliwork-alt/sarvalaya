@@ -141,7 +141,7 @@ async function OrderList({ searchParams }: { searchParams: SearchParams }) {
               <li key={order.number}>
                 <Link
                   href={`/admin/orders/${order.number}`}
-                  className="grid gap-x-6 gap-y-2 rounded-[4px] border border-line bg-band/50 p-4 transition-colors hover:border-gold sm:grid-cols-[minmax(0,1fr)_auto]"
+                  className="grid grid-cols-1 gap-x-6 gap-y-2 rounded-[4px] border border-line bg-band/50 p-4 transition-colors hover:border-gold sm:grid-cols-[minmax(0,1fr)_auto]"
                 >
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">

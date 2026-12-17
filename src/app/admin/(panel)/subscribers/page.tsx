@@ -59,7 +59,7 @@ async function List({ searchParams }: { searchParams: SearchParams }) {
       {subscribers.length === 0 ? (
         <EmptyState>{total === 0 ? "No subscribers yet." : "No email matches that search."}</EmptyState>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {subscribers.map((subscriber) => (
             <li key={subscriber.id} className="flex items-center justify-between gap-3 rounded-[4px] border border-line bg-band/60 px-3 py-1.5">
               <a href={`mailto:${subscriber.email}`} className="truncate text-sm text-cream hover:text-gold">

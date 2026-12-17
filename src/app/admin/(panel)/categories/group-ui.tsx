@@ -31,7 +31,7 @@ export function GroupItem({ kind, row, index, count, nested = false }: { kind: G
   const shopHref = kind === "category" ? `/shop?category=${row.slug}` : `/shop?festival=${row.slug}`;
 
   return (
-    <li className={cn(nested && "ml-6 border-l border-line pl-4 sm:ml-10")}>
+    <li className={cn(nested && "ml-3 border-l border-line pl-3 sm:ml-10 sm:pl-4")}>
       <div className={cn("flex flex-wrap items-center gap-3 rounded-[4px] border border-line bg-ground/40 p-2.5", !row.isActive && "opacity-60", pending && "opacity-70")}>
         <span className="relative size-12 shrink-0 overflow-hidden rounded-[3px] bg-band">
           {row.imageUrl ? <Image src={row.imageUrl} alt="" fill sizes="48px" className="object-cover" /> : null}
@@ -46,7 +46,7 @@ export function GroupItem({ kind, row, index, count, nested = false }: { kind: G
             {row.isActive ? "" : " · switched off"}
           </span>
         </span>
-        <span className="flex flex-wrap items-center gap-2">
+        <span className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <MoveButtons
             first={index === 0}
             last={index === count - 1}
@@ -64,7 +64,7 @@ export function GroupItem({ kind, row, index, count, nested = false }: { kind: G
           >
             {row.isActive ? "Switch off" : "Switch on"}
           </button>
-          <Link href={`${base[kind]}/${row.id}`} className="min-h-9 rounded-[3px] border border-gold px-3 py-1.5 text-sm text-gold hover:bg-gold hover:text-ground">
+          <Link href={`${base[kind]}/${row.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground">
             Edit
           </Link>
           {row.isActive ? (
@@ -72,7 +72,7 @@ export function GroupItem({ kind, row, index, count, nested = false }: { kind: G
               View
             </Link>
           ) : null}
-          <ConfirmButton lock={lock} label="Delete" confirmLabel="Delete" question={`Delete ${row.name}?`} onConfirm={async () => setMessage(await deleteGroup(kind, row.id))} />
+          <ConfirmButton compact className="max-sm:ml-auto" lock={lock} label="Delete" confirmLabel="Delete" question={`Delete ${row.name}?`} onConfirm={async () => setMessage(await deleteGroup(kind, row.id))} />
         </span>
       </div>
       {message && !message.ok ? <p className="mt-1 text-sm text-saffron">{message.message}</p> : null}
@@ -99,7 +99,7 @@ export function GroupForm({ kind, group, parents }: { kind: GroupKind; group: Gr
   const label = kind === "category" ? "category" : "festival";
 
   return (
-    <form ref={formRef} action={action} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <form ref={formRef} action={action} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={group.id} />
       <Panel title="Details" className="rounded-[6px]">

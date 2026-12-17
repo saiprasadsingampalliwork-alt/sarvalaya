@@ -151,14 +151,14 @@ export function DraftsTable({ drafts, categories }: { drafts: Draft[]; categorie
         {rows.map((row) => {
           const draft = byId.get(row.id);
           return (
-            <li key={row.id} className={cn("grid gap-3 rounded-[4px] border bg-ground/40 p-3 md:grid-cols-[auto_4.5rem_minmax(0,1fr)]", state?.errors?.[row.id] ? "border-saffron" : "border-line")}>
+            <li key={row.id} className={cn("grid grid-cols-1 gap-3 rounded-[4px] border bg-ground/40 p-3 md:grid-cols-[auto_4.5rem_minmax(0,1fr)]", state?.errors?.[row.id] ? "border-saffron" : "border-line")}>
               <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} aria-label={`Select ${row.name}`} className="mt-2 size-4 accent-gold" />
               <span className="relative size-18 overflow-hidden rounded-[3px] bg-paper">
                 {draft?.image ? <Image src={draft.image.url} alt="" fill sizes="72px" style={focusStyle(draft.image.focus)} className="object-cover" /> : null}
                 {draft && draft.photoCount > 1 ? <span className="absolute right-1 bottom-1 rounded-full bg-ground/80 px-1.5 text-[0.65rem] text-cream">{draft.photoCount}</span> : null}
               </span>
               <div className="flex min-w-0 flex-col gap-3">
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
                   {cell(row, "name", "Name")}
                   <label className="flex min-w-0 flex-col gap-1 text-xs text-cream/70">
                     Category
@@ -184,7 +184,7 @@ export function DraftsTable({ drafts, categories }: { drafts: Draft[]; categorie
                     </p>
                   )}
                 </div>
-                <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                   <label className="flex min-w-0 flex-col gap-1 text-xs text-cream/70">
                     Description
                     <textarea

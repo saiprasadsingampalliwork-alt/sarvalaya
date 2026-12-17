@@ -19,7 +19,7 @@ type SearchParams = Promise<{ created?: string }>;
 export default function EditProductPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/admin/products" className="self-start text-sm text-gold underline underline-offset-4">
+      <Link href="/admin/products" className="inline-flex min-h-10 items-center self-start text-sm text-gold underline underline-offset-4">
         ← All products
       </Link>
       <Suspense fallback={<LogoLoader label="Loading the product" />}>
@@ -131,7 +131,7 @@ async function EditProduct({ params, searchParams }: { params: Params; searchPar
         ) : null}
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         {form}
         <Panel title={`Photos (${product.images.length})`} className="xl:sticky xl:top-6">
           <PhotoManager productId={product.id} photos={product.images} sizes={product.variants.length > 1 ? product.variants.map((variant) => ({ id: variant.id, label: variant.sizeLabel })) : []} />

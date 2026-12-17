@@ -73,7 +73,7 @@ export function StepForms({ number, steps, method, deliveryFree, shortOfStock }:
           ) : null}
 
           {forward === "ship" ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1">
               <Field label="Courier (optional)" htmlFor="courier">
                 <input id="courier" name="courier" type="text" maxLength={80} placeholder="e.g. India Post, DTDC" className={inputClass} />
               </Field>

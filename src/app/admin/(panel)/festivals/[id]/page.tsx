@@ -15,7 +15,7 @@ type Params = Promise<{ id: string }>;
 export default function FestivalPage({ params }: { params: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/admin/festivals" className="self-start text-sm text-gold underline underline-offset-4">
+      <Link href="/admin/festivals" className="inline-flex min-h-10 items-center self-start text-sm text-gold underline underline-offset-4">
         ← Festivals
       </Link>
       <Suspense fallback={<LogoLoader label="Loading the festival" />}>

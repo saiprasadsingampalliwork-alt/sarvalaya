@@ -101,7 +101,7 @@ export function SpreadsheetImport({ categories }: { categories: CategoryOption[]
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm text-cream">
           The spreadsheet (CSV)
           <input type="file" accept=".csv,text/csv" disabled={running} onChange={(event) => readSheet(event.target.files?.[0])} className={cn(inputClass, "py-2 text-sm")} />

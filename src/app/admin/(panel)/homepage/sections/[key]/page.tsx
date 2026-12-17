@@ -21,7 +21,7 @@ type SearchParams = Promise<{ copied?: string }>;
 export default function SectionPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/admin/homepage" className="self-start text-sm text-gold underline underline-offset-4">
+      <Link href="/admin/homepage" className="inline-flex min-h-10 items-center self-start text-sm text-gold underline underline-offset-4">
         ← Homepage
       </Link>
       <Suspense fallback={<LogoLoader label="Loading the section" />}>

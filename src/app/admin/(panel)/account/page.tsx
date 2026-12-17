@@ -28,7 +28,7 @@ async function Account() {
   const team = staff.role === "OWNER" ? await prisma.staffUser.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, email: true, isActive: true, lastLoginAt: true } }) : [];
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
       <Panel title="You">
         <p className="text-lg font-semibold text-cream">{staff.name}</p>
         <p className="text-sm text-cream/75">{staff.email}</p>

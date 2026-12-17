@@ -66,13 +66,13 @@ export function SlideForm({ slide }: { slide: Slide }) {
   );
 
   return (
-    <form ref={formRef} action={action} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <form ref={formRef} action={action} className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <input type="hidden" name="id" value={slide.id} />
       <div className="flex flex-col gap-6">
         <Panel title="Words" className="rounded-[6px]">
           <div className="flex flex-col gap-5">
             {input("eyebrow", "Small line above the title", { placeholder: "e.g. FOR THE HOME MANDIR", max: 60 })}
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {input("title", "Title", { placeholder: "e.g. Lord", max: 60 })}
               {input("accent", "Highlighted words (gold)", { placeholder: "e.g. Venkateswara", max: 40 })}
             </div>
@@ -80,7 +80,7 @@ export function SlideForm({ slide }: { slide: Slide }) {
           </div>
         </Panel>
         <Panel title="Buttons" className="rounded-[6px]">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {input("primaryLabel", "Main button", { placeholder: "e.g. Shop Venkateswara", max: 40 })}
             {input("primaryHref", "Main button link", { placeholder: "/shop?deity=Venkateswara" })}
             {input("secondaryLabel", "Second button (optional)", { placeholder: "e.g. Pooja Essentials", max: 40 })}

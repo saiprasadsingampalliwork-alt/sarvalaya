@@ -61,17 +61,20 @@ async function NavWithCounts() {
     canUse(staff, "callbacks") ? prisma.stockAlert.count({ where: { notifiedAt: null, product: { isActive: true, stock: { gt: 0 } } } }) : undefined,
     canUse(staff, "products") ? prisma.product.count({ where: { isActive: true, variants: { some: { stock: { lte: business.lowStockThreshold } } } } }) : undefined,
   ]);
-  return <PanelNav counts={{ orders, messages, callbacks, lowStock }} allowed={allowed} />;
+  return <PanelNav counts={{ orders, messages, callbacks, lowStock }} allowed={allowed} phoneFooter={<SignedIn withTheme={false} />} />;
 }
 
-async function SignedIn() {
+/** Who is signed in, with links to their account, the shop and sign-out. `withTheme`: phones have the theme switch in the top bar already. */
+async function SignedIn({ withTheme = true }: { withTheme?: boolean }) {
   const staff = await requireStaff();
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-5">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-cream/60">Theme</span>
-        <ThemeToggle area="staff" />
-      </div>
+      {withTheme ? (
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs text-cream/60">Theme</span>
+          <ThemeToggle area="staff" />
+        </div>
+      ) : null}
       <Link href="/admin/account" className="flex items-center gap-3 rounded-[4px] hover:text-gold">
         <span className="flex size-9 items-center justify-center rounded-full bg-gold font-semibold text-ground">{staff.name.slice(0, 1).toUpperCase()}</span>
         <span className="min-w-0 text-sm leading-tight">
@@ -80,11 +83,11 @@ async function SignedIn() {
         </span>
       </Link>
       <div className="flex items-center justify-between text-xs">
-        <Link href="/" target="_blank" className="flex items-center gap-1.5 text-cream/70 hover:text-gold">
+        <Link href="/" target="_blank" className="flex min-h-10 items-center gap-1.5 text-cream/70 hover:text-gold">
           <Icon name="external" className="size-4" />
           View the shop
         </Link>
-        <SignOutButton className="text-gold underline underline-offset-4" />
+        <SignOutButton className="min-h-10 text-gold underline underline-offset-4" />
       </div>
     </div>
   );

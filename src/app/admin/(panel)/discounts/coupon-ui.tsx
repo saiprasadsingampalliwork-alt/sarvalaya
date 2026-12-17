@@ -53,7 +53,7 @@ export function CouponForm({ initial, isActive, firstOrderOnly }: { initial: Val
   );
 
   return (
-    <form ref={formRef} action={action} className="grid max-w-4xl items-start gap-6 lg:grid-cols-2">
+    <form ref={formRef} action={action} className="grid grid-cols-1 max-w-4xl items-start gap-6 lg:grid-cols-2">
       <input type="hidden" name="id" value={initial.id} />
       <Panel title="The code" className="rounded-[6px]">
         <div className="flex flex-col gap-5">
@@ -71,7 +71,7 @@ export function CouponForm({ initial, isActive, firstOrderOnly }: { initial: Val
             </div>
           </fieldset>
           {type === "PERCENT" ? (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {input("percent", "Percentage", { suffix: "%", placeholder: "10" })}
               {input("maxDiscount", "Most it can take off (optional)", { prefix: "₹", placeholder: "500" })}
             </div>
@@ -84,7 +84,7 @@ export function CouponForm({ initial, isActive, firstOrderOnly }: { initial: Val
         <Panel title="Limits" className="rounded-[6px]">
           <div className="flex flex-col gap-5">
             {input("minOrder", "Minimum order (optional)", { prefix: "₹", placeholder: "1999" })}
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {input("startsAt", "Starts (optional)", { type: "date" })}
               {input("endsAt", "Ends (optional)", { type: "date", hint: "Works until the end of that day." })}
             </div>

@@ -228,7 +228,7 @@ function ProductsEditor({
 
       <fieldset className="flex flex-col gap-2" aria-describedby={errors["products.categories"] ? "products-categories-error" : undefined}>
         <legend className="mb-1 text-sm font-semibold text-cream">{spec.picked ? "Fill the rest from these categories" : "Top up from these categories"}</legend>
-        <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
           {categories.map((category) => (
             <label key={category.slug} className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 text-sm text-cream", category.parent && "pl-6")}>
               <input
@@ -333,7 +333,7 @@ function SettingsPanel({ isOriginal, value, onChange, errors }: { isOriginal: bo
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-semibold text-cream">When it shows (India time)</legend>
         <p className="text-xs text-cream/65">Leave both empty to show it whenever it’s switched on. Useful for festival sections: it appears and disappears by itself.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {time("showFrom", "Show from", "Empty: from now.")}
           {time("showUntil", "Show until", "Empty: no end.")}
         </div>
@@ -419,13 +419,13 @@ export function SectionEditor({
   const blankItem = () => Object.fromEntries((list?.fields ?? []).map((field) => [field.key, ""]));
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <form ref={formRef} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
       <p className="text-sm text-cream/75">{spec.intro}</p>
 
       {spec.fields.length ? (
         <Panel title="Wording" className="rounded-[6px]">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {spec.fields.map((field) => (
               <FieldInput
                 key={field.key}
@@ -472,7 +472,7 @@ export function SectionEditor({
                     </button>
                   </span>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {list.fields.map((field) => (
                     <FieldInput
                       key={field.key}

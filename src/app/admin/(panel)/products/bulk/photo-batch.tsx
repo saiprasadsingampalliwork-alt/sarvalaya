@@ -100,7 +100,7 @@ export function PhotoBatch({ categories }: { categories: CategoryOption[] }) {
       <p className="text-sm text-cream/75">
         Each photo becomes a draft piece named after the file, so name photos like <span className="text-cream">lord-ganesha.jpg</span> before uploading. {photoGuides.product.size} square photos work best; large photos are made smaller automatically.
       </p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm text-cream">
           Category for these pieces
           <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} disabled={running} className={inputClass}>

@@ -522,7 +522,12 @@ model WhatsappAnnouncement {
   /// The first error WhatsApp gave, if any message failed.
   error       String?
   createdAt   DateTime  @default(now())
+  /// Last time a batch went out; an unfinished announcement with no progress for a few minutes was cut off.
+  progressAt  DateTime  @default(now())
+  /// Number of customers left out: they replied STOP or stopped offers after it was queued, or staff stopped it.
+  skipped     Int       @default(0)
   finishedAt  DateTime?
+  people      WhatsappAnnouncementRecipient[]
 
   @@index([createdAt])
 }
@@ -564,4 +569,22 @@ model CouponAttempt {
 
   @@index([key, createdAt])
   @@index([createdAt])
+}
+
+/// One customer an announcement goes to. Sending works through the "pending" rows, so a send that
+/// was cut off can carry on without messaging anyone twice.
+model WhatsappAnnouncementRecipient {
+  id             String               @id @default(cuid())
+  announcementId String
+  announcement   WhatsappAnnouncement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  /// 10-digit Indian mobile.
+  phone          String
+  name           String?
+  /// pending → sending → sent | failed | skipped
+  status         String               @default("pending")
+  error          String?
+  updatedAt      DateTime             @default(now()) @updatedAt
+
+  @@unique([announcementId, phone])
+  @@index([announcementId, status])
 }

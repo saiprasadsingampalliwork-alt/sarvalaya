@@ -6,7 +6,8 @@ import { z } from "zod";
 import { requireSection } from "@/lib/admin/session";
 import { mobileSchema } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
-import { hasStopped, recordOutbound, sendTemplate, templateLanguage, whatsappConfigured } from "@/lib/whatsapp/client";
+import { fill, giveUpOnCutOff, isStalled, sendPending, stopPending } from "@/lib/whatsapp/announcements";
+import { hasStopped, sendTemplate, templateLanguage, whatsappConfigured } from "@/lib/whatsapp/client";
 import { declineOffers } from "@/lib/whatsapp/contacts";
 
 export type AnnounceState = { ok: boolean; message: string } | null;
@@ -39,10 +40,6 @@ function read(formData: FormData) {
   });
 }
 
-const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] || "there";
-/** "{name}" in a line becomes the customer's first name. */
-const fill = (values: string[], name: string | null) => values.map((value) => value.replaceAll("{name}", firstName(name)));
-
 /** Everyone who agreed to offers and hasn't replied STOP. */
 const recipientsWhere = { offersOptInAt: { not: null }, stoppedAt: null };
 
@@ -68,43 +65,61 @@ export async function sendAnnouncement(_previous: AnnounceState, formData: FormD
   const parsed = read(formData);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
   if (!whatsappConfigured()) return { ok: false, message: "WhatsApp isn't set up yet, so nothing can be sent. See “Setting up” below." };
-
-  // One at a time, so a double click or two staff members can't send the same thing twice.
-  const sending = await prisma.whatsappAnnouncement.findFirst({ where: { finishedAt: null, createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) } }, select: { id: true } });
-  if (sending) return { ok: false, message: "An announcement is still being sent. Please wait for it to finish." };
-
-  const recipients = await prisma.whatsappContact.findMany({ where: recipientsWhere, select: { phone: true, name: true } });
-  if (recipients.length === 0) return { ok: false, message: "Nobody has agreed to WhatsApp offers yet." };
-
   const { template, language, values, imageUrl } = parsed.data;
-  const announcement = await prisma.whatsappAnnouncement.create({
-    data: { template, language, bodyValues: values, imageUrl: imageUrl || null, sentBy: staff.name, recipients: recipients.length },
-    select: { id: true },
-  });
 
-  after(async () => {
-    let sent = 0;
-    let failed = 0;
-    let error: string | null = null;
-    // A few at a time: quick for a few hundred customers, well within WhatsApp's limits.
-    for (let start = 0; start < recipients.length; start += 5) {
-      const batch = recipients.slice(start, start + 5);
-      const results = await Promise.all(batch.map((person) => sendTemplate({ to: person.phone, template, language, values: fill(values, person.name), imageUrl: imageUrl || null })));
-      await recordOutbound(results.map((result, index) => ({ messageId: result.messageId, phone: batch[index].phone, kind: "announcement", announcementId: announcement.id })));
-      for (const result of results) {
-        if (result.status === "sent") sent += 1;
-        else {
-          failed += 1;
-          error ??= result.error ?? null;
-        }
-      }
-      await prisma.whatsappAnnouncement.update({ where: { id: announcement.id }, data: { sent, failed, error } }).catch(() => undefined);
+  // One at a time, so a double click or two staff members can't send twice. The lock makes the
+  // check and the new announcement one step, so two presses at the same moment can't both pass.
+  const outcome = await prisma.$transaction(async (tx): Promise<{ error: string } | { id: string; count: number }> => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('whatsapp-announcement'))`;
+    const unfinished = await tx.whatsappAnnouncement.findFirst({ where: { finishedAt: null }, select: { progressAt: true, finishedAt: true } });
+    if (unfinished) {
+      return isStalled(unfinished)
+        ? { error: "The last announcement stopped part-way. Continue or stop it under “Announcements sent” first." }
+        : { error: "An announcement is still being sent. Please wait for it to finish." };
     }
-    await prisma.whatsappAnnouncement.update({ where: { id: announcement.id }, data: { sent, failed, error, finishedAt: new Date() } }).catch(() => undefined);
+    const people = await tx.whatsappContact.findMany({ where: recipientsWhere, select: { phone: true, name: true } });
+    if (people.length === 0) return { error: "Nobody has agreed to WhatsApp offers yet." };
+    const announcement = await tx.whatsappAnnouncement.create({
+      data: { template, language, bodyValues: values, imageUrl: imageUrl || null, sentBy: staff.name, recipients: people.length },
+      select: { id: true },
+    });
+    await tx.whatsappAnnouncementRecipient.createMany({ data: people.map((person) => ({ announcementId: announcement.id, phone: person.phone, name: person.name })) });
+    return { id: announcement.id, count: people.length };
   });
+  if ("error" in outcome) return { ok: false, message: outcome.error };
 
+  const { id } = outcome;
+  after(() => sendPending(id));
   revalidatePath("/admin/whatsapp");
-  return { ok: true, message: `Sending to ${recipients.length} customer${recipients.length === 1 ? "" : "s"}. Refresh the page to see how it's going.` };
+  return { ok: true, message: `Sending to ${outcome.count} customer${outcome.count === 1 ? "" : "s"}. Refresh the page to see how it's going.` };
+}
+
+/** Carries on with an announcement that stopped part-way, sending only to customers not yet sent to. */
+export async function continueAnnouncement(id: string): Promise<{ ok: boolean; message: string }> {
+  await requireSection("whatsapp");
+  if (!whatsappConfigured()) return { ok: false, message: "WhatsApp isn't set up, so nothing can be sent." };
+  const announcement = await prisma.whatsappAnnouncement.findUnique({ where: { id }, select: { progressAt: true, finishedAt: true } });
+  if (!announcement || announcement.finishedAt) return { ok: false, message: "This announcement has already finished." };
+  if (!isStalled(announcement)) return { ok: false, message: "It's still sending. Refresh in a minute to see how it's going." };
+  // Only one Continue gets past this, so two presses don't both start a run.
+  const claimed = await prisma.whatsappAnnouncement.updateMany({ where: { id, progressAt: announcement.progressAt }, data: { progressAt: new Date() } });
+  if (claimed.count === 0) return { ok: false, message: "It has just been continued. Refresh in a minute." };
+
+  await giveUpOnCutOff(id);
+  after(() => sendPending(id));
+  revalidatePath("/admin/whatsapp");
+  return { ok: true, message: "Carrying on. Customers already sent to won't get it again." };
+}
+
+/** Leaves out everyone not yet sent to. */
+export async function stopAnnouncement(id: string): Promise<{ ok: boolean; message: string }> {
+  await requireSection("whatsapp");
+  const announcement = await prisma.whatsappAnnouncement.findUnique({ where: { id }, select: { progressAt: true, finishedAt: true } });
+  if (!announcement || announcement.finishedAt) return { ok: false, message: "This announcement has already finished." };
+  if (isStalled(announcement)) await giveUpOnCutOff(id);
+  await stopPending(id);
+  revalidatePath("/admin/whatsapp");
+  return { ok: true, message: "Stopped. Nobody else will get it." };
 }
 
 /** Stops offers for a customer who asked for that by phone or in person. */

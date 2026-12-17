@@ -117,7 +117,10 @@ async function handle(message: IncomingMessage, phone: string, profileName: stri
   if (open) {
     await prisma.contactMessage.update({ where: { id: open.id }, data: { message: `${open.message}\n${line}`.slice(-4000) } });
   } else {
-    const customer = await prisma.customer.findFirst({ where: { phone }, select: { id: true, name: true, email: true } });
+    // Linked to an account only when exactly one uses this number: families often share a phone,
+    // and guessing would show staff the wrong person's name and email.
+    const accounts = await prisma.customer.findMany({ where: { phone }, select: { id: true, name: true, email: true }, take: 2 });
+    const customer = accounts.length === 1 ? accounts[0] : null;
     await prisma.contactMessage.create({
       data: { name: customer?.name ?? profileName ?? "WhatsApp customer", phone, email: customer?.email ?? null, topic: "whatsapp", message: line.slice(0, 4000), customerId: customer?.id ?? null },
     });

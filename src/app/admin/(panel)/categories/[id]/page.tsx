@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { PageTitle } from "../../ui";
 import { GroupForm } from "../group-ui";
@@ -26,7 +26,7 @@ export default function CategoryPage({ params }: { params: Params }) {
 }
 
 async function EditCategory({ params }: { params: Params }) {
-  await requireStaff();
+  await requireSection("categories");
   const { id } = await params;
   const [category, parents] = await Promise.all([
     id === "new" ? null : prisma.category.findUnique({ where: { id } }),

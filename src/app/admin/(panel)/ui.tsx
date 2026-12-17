@@ -1,9 +1,25 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { OrderStatus } from "@/generated/prisma/client";
 import { statusLabel, statusTone, type Method } from "@/lib/admin/orders";
 import { cn } from "@/lib/cn";
 
 /** Small building blocks shared by the staff panel's pages. */
+
+/**
+ * A link into another section, for someone who can use it; for anyone else the same words
+ * without the link (and without hover styles), so it doesn't lead to the "no access" page.
+ */
+export function SectionLink({ show, href, className, children }: { show: boolean; href: string; className?: string; children: ReactNode }) {
+  if (show) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return <span className={className?.split(" ").filter((name) => !name.includes("hover:")).join(" ")}>{children}</span>;
+}
 
 export const inputClass =
   "min-h-11 w-full rounded-[2px] border border-line bg-band px-3 text-cream placeholder:text-cream/50 focus:border-gold focus:outline-none";

@@ -3,11 +3,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { formatDateTime, telHref, whatsappHref } from "@/lib/admin/orders";
-import { requireStaff } from "@/lib/admin/session";
+import { canUse } from "@/lib/admin/sections";
+import { requireSection } from "@/lib/admin/session";
 import { siteUrl } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { prisma } from "@/lib/prisma";
-import { EmptyState, PageTitle, outlineButtonClass } from "../ui";
+import { EmptyState, outlineButtonClass, PageTitle, SectionLink } from "../ui";
 import { CalledButton } from "./called-button";
 
 export const metadata: Metadata = { title: "Call-backs" };
@@ -26,7 +27,7 @@ export default function CallBacksPage({ searchParams }: { searchParams: SearchPa
 }
 
 async function CallBackList({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  const staff = await requireSection("callbacks");
   const done = (await searchParams).show === "called";
 
   const alerts = await prisma.stockAlert.findMany({
@@ -80,9 +81,9 @@ async function CallBackList({ searchParams }: { searchParams: SearchParams }) {
               <section key={product.id} className="rounded-[4px] border border-line bg-band/50 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-semibold text-cream">
-                    <Link href={`/admin/products/${product.id}`} className="hover:text-gold">
+                    <SectionLink show={canUse(staff, "products")} href={`/admin/products/${product.id}`} className="hover:text-gold">
                       {product.name}
-                    </Link>
+                    </SectionLink>
                   </h2>
                   <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-semibold", back ? "border-saffron bg-saffron text-on-saffron" : "border-line text-cream/70")}>
                     {back ? `Back in stock: ${product.stock}` : product.isActive ? "Still sold out" : "Hidden from the shop"}

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { PageTitle } from "../../ui";
 import { CouponForm } from "../coupon-ui";
@@ -30,7 +30,7 @@ export default function CouponPage({ params }: { params: Params }) {
 }
 
 async function EditCoupon({ params }: { params: Params }) {
-  await requireStaff();
+  await requireSection("discounts");
   const { id } = await params;
   const coupon = id === "new" ? null : await prisma.coupon.findUnique({ where: { id } });
   if (id !== "new" && !coupon) notFound();

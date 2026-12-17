@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { listCustomers } from "@/lib/admin/customers";
 import { formatDate, telHref, whatsappHref } from "@/lib/admin/orders";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/format-inr";
 import { EmptyState, PageTitle, inputClass, outlineButtonClass } from "../ui";
@@ -31,7 +31,7 @@ export default function CustomersPage({ searchParams }: { searchParams: SearchPa
 }
 
 async function CustomerList({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  await requireSection("customers");
   const params = await searchParams;
   const q = (params.q ?? "").trim().toLowerCase();
   const sort = sorts.find((option) => option.key === params.sort)?.key ?? "recent";

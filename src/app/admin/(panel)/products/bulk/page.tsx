@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { PageTitle, Panel } from "../../ui";
 import { BulkAdd } from "./bulk-add";
@@ -30,7 +30,7 @@ export default function BulkPage() {
 }
 
 async function BulkContent() {
-  await requireStaff();
+  await requireSection("products");
   const [categories, drafts] = await Promise.all([
     prisma.category.findMany({ orderBy: [{ parentId: "asc" }, { sortOrder: "asc" }], select: { id: true, name: true, slug: true, isActive: true, parent: { select: { name: true } } } }),
     prisma.product.findMany({

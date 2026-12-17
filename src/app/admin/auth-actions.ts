@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { dummyPasswordHash, verifyPassword } from "@/lib/admin/password";
@@ -45,13 +46,16 @@ export async function signIn(_previous: SignInState | null, formData: FormData):
 
   await prisma.staffUser.update({ where: { id: staff.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } });
   await startSession(staff.id);
+  // Drop the browser's copy of panel pages, so nothing seen by the previous person on this computer stays.
+  revalidatePath("/admin", "layout");
 
   const next = String(formData.get("next") ?? "");
   // Only paths inside the panel, so the sign-in link can't be used to send someone elsewhere.
   redirect(next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin");
 }
 
+/** Ends the session. The button then loads the sign-in page afresh (see SignOutButton). */
 export async function signOut() {
   await endSession();
-  redirect("/admin/sign-in");
+  revalidatePath("/admin", "layout");
 }

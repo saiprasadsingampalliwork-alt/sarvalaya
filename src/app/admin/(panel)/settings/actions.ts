@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { STOREFRONT_TAG, saveSetting } from "@/lib/settings";
 
 export type SettingsState = { ok: boolean; message: string; errors?: Record<string, string>; values?: Record<string, string> };
@@ -52,7 +52,7 @@ function fail(issues: z.core.$ZodIssue[], values: Record<string, string>): Setti
 }
 
 export async function saveStoreDetails(_previous: SettingsState | null, formData: FormData): Promise<SettingsState> {
-  await requireStaff();
+  await requireSection("settings");
   const raw = Object.fromEntries(formData) as Record<string, string>;
   const parsed = storeForm.safeParse(raw);
   if (!parsed.success) return fail(parsed.error.issues, raw);
@@ -82,7 +82,7 @@ const businessForm = z.object({
 });
 
 export async function saveBusinessRules(_previous: SettingsState | null, formData: FormData): Promise<SettingsState> {
-  await requireStaff();
+  await requireSection("settings");
   const raw = Object.fromEntries(formData) as Record<string, string>;
   const parsed = businessForm.safeParse(raw);
   if (!parsed.success) return fail(parsed.error.issues, raw);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { mailConfigured, staffAlertAddresses } from "@/lib/email/mailer";
 import { readSettings } from "@/lib/settings";
 import { PageTitle, Panel } from "../ui";
@@ -21,7 +21,7 @@ export default function SettingsPage() {
 }
 
 async function Forms() {
-  await requireStaff();
+  await requireSection("settings");
   const { store, business } = await readSettings();
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

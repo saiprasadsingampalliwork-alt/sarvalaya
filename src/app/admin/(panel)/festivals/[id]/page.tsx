@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { GroupForm } from "../../categories/group-ui";
 import { PageTitle } from "../../ui";
@@ -26,7 +26,7 @@ export default function FestivalPage({ params }: { params: Params }) {
 }
 
 async function EditFestival({ params }: { params: Params }) {
-  await requireStaff();
+  await requireSection("festivals");
   const { id } = await params;
   const festival = id === "new" ? null : await prisma.festival.findUnique({ where: { id } });
   if (id !== "new" && !festival) notFound();

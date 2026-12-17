@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "../icons";
 import { EmptyState, PageTitle, inputClass, outlineButtonClass, primaryButtonClass } from "../ui";
@@ -33,7 +33,7 @@ export default function SubscribersPage({ searchParams }: { searchParams: Search
 }
 
 async function List({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  await requireSection("subscribers");
   const q = ((await searchParams).q ?? "").trim().toLowerCase();
   const [total, subscribers] = await Promise.all([
     prisma.newsletterSubscriber.count(),

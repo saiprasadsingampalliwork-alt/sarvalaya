@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LogoLoader } from "@/components/logo-loader";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { formatDateTime } from "@/lib/admin/orders";
 import { formatMobile } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
@@ -29,7 +29,7 @@ export default function WhatsappPage() {
 const sourceLabel: Record<string, string> = { checkout: "At checkout", register: "When signing up", account: "In their account" };
 
 async function Content() {
-  await requireStaff();
+  await requireSection("whatsapp");
   const configured = whatsappConfigured();
   const [optedIn, stopped, contacts, announcements] = await Promise.all([
     prisma.whatsappContact.count({ where: { offersOptInAt: { not: null }, stoppedAt: null } }),

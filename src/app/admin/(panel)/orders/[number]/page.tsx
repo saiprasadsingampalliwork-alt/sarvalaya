@@ -7,10 +7,11 @@ import { LogoLoader } from "@/components/logo-loader";
 import { readSettings } from "@/lib/settings";
 import { withSize } from "@/lib/variants";
 import { formatDateTime, nextSteps, readContact, statusLabel, telHref, whatsappHref } from "@/lib/admin/orders";
-import { requireStaff } from "@/lib/admin/session";
+import { canUse } from "@/lib/admin/sections";
+import { requireSection } from "@/lib/admin/session";
 import { formatINR } from "@/lib/format-inr";
 import { prisma } from "@/lib/prisma";
-import { MethodTag, Panel, StatusBadge, outlineButtonClass } from "../../ui";
+import { MethodTag, outlineButtonClass, Panel, SectionLink, StatusBadge } from "../../ui";
 import { NoteForm, StepForms } from "./order-forms";
 
 type Params = Promise<{ number: string }>;
@@ -33,7 +34,7 @@ export default function OrderPage({ params }: { params: Params }) {
 }
 
 async function OrderDetail({ params }: { params: Params }) {
-  await requireStaff();
+  const staff = await requireSection("orders");
   const { number } = await params;
   const order = await prisma.order.findUnique({
     where: { number },
@@ -133,9 +134,9 @@ async function OrderDetail({ params }: { params: Params }) {
                       {image ? <Image src={image.url} alt={image.alt} fill sizes="56px" className="object-cover" /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <Link href={`/admin/products/${item.product.id}`} className="block truncate font-semibold text-cream hover:text-gold">
+                      <SectionLink show={canUse(staff, "products")} href={`/admin/products/${item.product.id}`} className="block truncate font-semibold text-cream hover:text-gold">
                         {withSize(item.nameSnapshot, item.sizeSnapshot)}
-                      </Link>
+                      </SectionLink>
                       <span className="block text-xs text-cream/65">
                         {item.quantity} × {formatINR(item.unitPricePaise)} · {item.variant ? `${item.variant.stock} in stock now` : "size no longer sold"}
                       </span>

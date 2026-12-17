@@ -5,12 +5,13 @@ import Link from "next/link";
 import { LogoLoader } from "@/components/logo-loader";
 import { readSettings } from "@/lib/settings";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireStaff } from "@/lib/admin/session";
+import { canUse } from "@/lib/admin/sections";
+import { requireSection } from "@/lib/admin/session";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/format-inr";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "../icons";
-import { EmptyState, PageTitle, inputClass, outlineButtonClass, primaryButtonClass } from "../ui";
+import { EmptyState, inputClass, outlineButtonClass, PageTitle, primaryButtonClass, SectionLink } from "../ui";
 import { ActiveSwitch, StockEditor } from "./stock-controls";
 
 export const metadata: Metadata = { title: "Products & stock" };
@@ -45,7 +46,7 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
 }
 
 async function ProductList({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  const staff = await requireSection("products");
   const { business } = await readSettings();
   const filters = [
     { key: "all", label: "All" },
@@ -164,9 +165,9 @@ async function ProductList({ searchParams }: { searchParams: SearchParams }) {
                     {product.category.name} · {product.variants.length > 1 ? `${product.variants.length} sizes from ` : ""}
                     {formatINR(product.pricePaise)}
                     {product._count.stockAlerts > 0 ? (
-                      <Link href="/admin/call-backs" className="ml-1 text-saffron underline underline-offset-2">
+                      <SectionLink show={canUse(staff, "callbacks")} href="/admin/call-backs" className="ml-1 text-saffron underline underline-offset-2">
                         · {product._count.stockAlerts} waiting for it
-                      </Link>
+                      </SectionLink>
                     ) : null}
                   </span>
                 </span>

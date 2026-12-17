@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { UploadError, photoFrom, removePhoto, storePhoto } from "@/lib/admin/upload";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { cleanFocus } from "@/lib/photo-guides";
@@ -13,6 +13,11 @@ import { prisma } from "@/lib/prisma";
 
 export type GroupKind = "category" | "festival";
 export type GroupState = { ok: boolean; message: string; errors?: Record<string, string>; values?: Record<string, string> };
+
+/** Festivals are changed with the same actions, so each checks the section the kind belongs to. */
+function sectionFor(kind: GroupKind) {
+  return kind === "category" ? "categories" : "festivals";
+}
 
 function refresh(kind: GroupKind) {
   updateTag(CATALOG_TAG);
@@ -45,8 +50,8 @@ async function slugTaken(kind: GroupKind, slug: string, exceptId: string) {
 }
 
 export async function saveGroup(_previous: GroupState | null, formData: FormData): Promise<GroupState> {
-  await requireStaff();
   const kind: GroupKind = formData.get("kind") === "festival" ? "festival" : "category";
+  await requireSection(sectionFor(kind));
   const id = String(formData.get("id") ?? "");
   const raw = Object.fromEntries([...formData.entries()].filter(([, value]) => typeof value === "string")) as Record<string, string>;
   const parsed = schema.safeParse({ name: raw.name ?? "", slug: raw.slug ?? "", description: raw.description ?? "", parentId: raw.parentId ?? "" });
@@ -107,7 +112,7 @@ export async function saveGroup(_previous: GroupState | null, formData: FormData
 }
 
 export async function setGroupActive(kind: GroupKind, id: string, isActive: boolean) {
-  await requireStaff();
+  await requireSection(sectionFor(kind));
   if (kind === "category") await prisma.category.updateMany({ where: { id }, data: { isActive } });
   else await prisma.festival.updateMany({ where: { id }, data: { isActive } });
   refresh(kind);
@@ -115,7 +120,7 @@ export async function setGroupActive(kind: GroupKind, id: string, isActive: bool
 
 /** Moves a category among its siblings (or a festival in the list). */
 export async function moveGroup(kind: GroupKind, id: string, direction: "up" | "down") {
-  await requireStaff();
+  await requireSection(sectionFor(kind));
   let ids: string[];
   if (kind === "category") {
     const item = await prisma.category.findUnique({ where: { id }, select: { parentId: true } });
@@ -135,7 +140,7 @@ export async function moveGroup(kind: GroupKind, id: string, direction: "up" | "
 }
 
 export async function deleteGroup(kind: GroupKind, id: string): Promise<GroupState> {
-  await requireStaff();
+  await requireSection(sectionFor(kind));
   if (kind === "category") {
     const category = await prisma.category.findUnique({ where: { id }, select: { imageUrl: true, _count: { select: { products: true, children: true } } } });
     if (!category) return { ok: true, message: "Already deleted." };

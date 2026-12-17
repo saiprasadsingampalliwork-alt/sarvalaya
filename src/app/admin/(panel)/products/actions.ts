@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CATALOG_TAG } from "@/lib/catalog";
-import { requireStaff } from "@/lib/admin/session";
+import { requireSection } from "@/lib/admin/session";
 import { UploadError, photoFrom, removePhoto, storePhoto } from "@/lib/admin/upload";
 import { cleanFocus } from "@/lib/photo-guides";
 import { prisma } from "@/lib/prisma";
@@ -32,7 +32,7 @@ const stockSchema = z.object({ id: z.string().min(1).max(40), stock: z.coerce.nu
 
 /** Sets how many pieces of one size are in the shop (after a count, a delivery from the maker, or a sale in the store). */
 export async function setStock(_previous: ProductActionState | null, formData: FormData): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const parsed = stockSchema.safeParse({ id: formData.get("id"), stock: formData.get("stock") });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Enter a number." };
 
@@ -48,7 +48,7 @@ export async function setStock(_previous: ProductActionState | null, formData: F
 
 /** Shows or hides a product in the shop. Hidden products keep their orders and history. */
 export async function setProductActive(id: string, isActive: boolean) {
-  await requireStaff();
+  await requireSection("products");
   await prisma.product.updateMany({ where: { id }, data: { isActive } });
   refresh(id);
 }
@@ -67,7 +67,7 @@ const productSchema = z
 
 /** Creates a product (with its sizes and first photos) or saves an existing one. */
 export async function saveProduct(_previous: ProductActionState | null, formData: FormData): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const raw = Object.fromEntries([...formData.entries()].filter(([, value]) => typeof value === "string")) as Record<string, string>;
   const creating = !raw.id;
   const parsed = productSchema.safeParse({ ...raw, id: raw.id || "new", isActive: formData.get("isActive") === "on" });
@@ -154,7 +154,7 @@ export async function saveProduct(_previous: ProductActionState | null, formData
 
 /** Deletes a product that has never been ordered. Ordered ones can only be hidden. */
 export async function deleteProduct(id: string): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const product = await prisma.product.findUnique({ where: { id }, select: { _count: { select: { orderItems: true } }, images: { select: { url: true } } } });
   if (!product) redirect("/admin/products");
   if (product._count.orderItems > 0) return { ok: false, message: "This piece is in past orders, so it can’t be deleted. Hide it from the shop instead." };
@@ -168,7 +168,7 @@ export async function deleteProduct(id: string): Promise<ProductActionState> {
 // Photos
 
 export async function addPhotos(_previous: ProductActionState | null, formData: FormData): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const productId = String(formData.get("productId") ?? "");
   const product = await prisma.product.findUnique({ where: { id: productId }, select: { name: true, _count: { select: { images: true } } } });
   if (!product) return { ok: false, message: "This product no longer exists." };
@@ -195,7 +195,7 @@ export async function addPhotos(_previous: ProductActionState | null, formData: 
 }
 
 export async function updatePhotoAlt(id: string, alt: string): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const text = alt.trim().slice(0, 200);
   if (text.length < 3) return { ok: false, message: "Describe the photo in a few words." };
   const image = await prisma.productImage.update({ where: { id }, data: { alt: text }, select: { productId: true } });
@@ -205,7 +205,7 @@ export async function updatePhotoAlt(id: string, alt: string): Promise<ProductAc
 
 /** Ties a photo to one size (shown when that size is picked), or to the piece as a whole. */
 export async function setPhotoFocus(id: string, focus: string): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const updated = await prisma.productImage.updateMany({ where: { id }, data: { focus: cleanFocus(focus) } });
   if (updated.count === 0) return { ok: false, message: "This photo no longer exists." };
   const image = await prisma.productImage.findUnique({ where: { id }, select: { productId: true } });
@@ -214,7 +214,7 @@ export async function setPhotoFocus(id: string, focus: string): Promise<ProductA
 }
 
 export async function setPhotoSize(id: string, variantId: string | null): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const image = await prisma.productImage.findUnique({ where: { id }, select: { productId: true } });
   if (!image) return { ok: false, message: "This photo no longer exists." };
   if (variantId) {
@@ -227,7 +227,7 @@ export async function setPhotoSize(id: string, variantId: string | null): Promis
 }
 
 export async function movePhoto(id: string, direction: "up" | "down") {
-  await requireStaff();
+  await requireSection("products");
   const image = await prisma.productImage.findUnique({ where: { id }, select: { productId: true } });
   if (!image) return;
   const images = await prisma.productImage.findMany({ where: { productId: image.productId }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { id: true } });
@@ -240,7 +240,7 @@ export async function movePhoto(id: string, direction: "up" | "down") {
 }
 
 export async function deletePhoto(id: string): Promise<ProductActionState> {
-  await requireStaff();
+  await requireSection("products");
   const image = await prisma.productImage.findUnique({ where: { id } });
   if (!image) return { ok: true, message: "Already deleted." };
   await prisma.productImage.delete({ where: { id } });

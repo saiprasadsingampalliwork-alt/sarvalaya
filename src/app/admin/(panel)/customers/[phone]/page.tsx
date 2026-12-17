@@ -5,10 +5,11 @@ import { notFound } from "next/navigation";
 import { LogoLoader } from "@/components/logo-loader";
 import { customerOrders } from "@/lib/admin/customers";
 import { formatDate, readContact, telHref, whatsappHref } from "@/lib/admin/orders";
-import { requireStaff } from "@/lib/admin/session";
+import { canUse } from "@/lib/admin/sections";
+import { requireSection } from "@/lib/admin/session";
 import { formatINR } from "@/lib/format-inr";
 import { withSize } from "@/lib/variants";
-import { Panel, StatusBadge } from "../../ui";
+import { Panel, SectionLink, StatusBadge } from "../../ui";
 
 export const metadata: Metadata = { title: "Customer" };
 
@@ -28,7 +29,7 @@ export default function CustomerPage({ params }: { params: Params }) {
 }
 
 async function Customer({ params }: { params: Params }) {
-  await requireStaff();
+  const staff = await requireSection("customers");
   const { phone } = await params;
   const orders = await customerOrders(phone);
   if (orders.length === 0) notFound();
@@ -82,9 +83,9 @@ async function Customer({ params }: { params: Params }) {
               const contact = readContact(order.addressSnapshot);
               return (
                 <li key={order.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                  <Link href={`/admin/orders/${order.number}`} className="font-mono text-sm font-semibold text-gold hover:underline">
+                  <SectionLink show={canUse(staff, "orders")} href={`/admin/orders/${order.number}`} className="font-mono text-sm font-semibold text-gold hover:underline">
                     {order.number}
-                  </Link>
+                  </SectionLink>
                   <StatusBadge status={order.status} method={contact.method} />
                   <span className="text-sm text-cream/70">{formatDate(order.createdAt)}</span>
                   <span className="ml-auto font-semibold text-cream tabular-nums">{formatINR(order.totalPaise)}</span>

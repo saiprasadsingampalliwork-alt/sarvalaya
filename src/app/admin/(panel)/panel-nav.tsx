@@ -3,47 +3,50 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { PanelSection } from "@/lib/admin/sections";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "./icons";
 
 export type NavCounts = Partial<Record<"orders" | "messages" | "callbacks" | "lowStock", number>>;
 
-type NavLink = { href: string; label: string; icon: IconName; count?: keyof NavCounts };
+/** `section` decides who sees the link; "staff" is for owners only. */
+type NavLink = { href: string; label: string; icon: IconName; section: PanelSection | "staff"; count?: keyof NavCounts };
 
 const groups: { title: string | null; links: NavLink[] }[] = [
-  { title: null, links: [{ href: "/admin", label: "Overview", icon: "overview" }] },
+  { title: null, links: [{ href: "/admin", label: "Overview", icon: "overview", section: "overview" }] },
   {
     title: "Sales",
     links: [
-      { href: "/admin/orders", label: "Orders", icon: "orders", count: "orders" },
-      { href: "/admin/messages", label: "Messages", icon: "messages", count: "messages" },
-      { href: "/admin/customers", label: "Customers", icon: "customers" },
-      { href: "/admin/discounts", label: "Discount codes", icon: "discounts" },
+      { href: "/admin/orders", label: "Orders", icon: "orders", section: "orders", count: "orders" },
+      { href: "/admin/messages", label: "Messages", icon: "messages", section: "messages", count: "messages" },
+      { href: "/admin/customers", label: "Customers", icon: "customers", section: "customers" },
+      { href: "/admin/discounts", label: "Discount codes", icon: "discounts", section: "discounts" },
     ],
   },
   {
     title: "Catalog",
     links: [
-      { href: "/admin/products", label: "Products & stock", icon: "products", count: "lowStock" },
-      { href: "/admin/categories", label: "Categories", icon: "categories" },
-      { href: "/admin/festivals", label: "Festivals", icon: "festivals" },
+      { href: "/admin/products", label: "Products & stock", icon: "products", section: "products", count: "lowStock" },
+      { href: "/admin/categories", label: "Categories", icon: "categories", section: "categories" },
+      { href: "/admin/festivals", label: "Festivals", icon: "festivals", section: "festivals" },
     ],
   },
   {
     title: "Storefront",
     links: [
-      { href: "/admin/homepage", label: "Homepage", icon: "homepage" },
-      { href: "/admin/settings", label: "Store settings", icon: "settings" },
+      { href: "/admin/homepage", label: "Homepage", icon: "homepage", section: "homepage" },
+      { href: "/admin/settings", label: "Store settings", icon: "settings", section: "settings" },
     ],
   },
   {
     title: "Marketing",
     links: [
-      { href: "/admin/call-backs", label: "Call-backs", icon: "callbacks", count: "callbacks" },
-      { href: "/admin/whatsapp", label: "WhatsApp", icon: "whatsapp" },
-      { href: "/admin/subscribers", label: "Subscribers", icon: "subscribers" },
+      { href: "/admin/call-backs", label: "Call-backs", icon: "callbacks", section: "callbacks", count: "callbacks" },
+      { href: "/admin/whatsapp", label: "WhatsApp", icon: "whatsapp", section: "whatsapp" },
+      { href: "/admin/subscribers", label: "Subscribers", icon: "subscribers", section: "subscribers" },
     ],
   },
+  { title: "Team", links: [{ href: "/admin/staff", label: "Staff", icon: "staff", section: "staff" }] },
 ];
 
 function isCurrent(pathname: string | null, href: string) {
@@ -52,11 +55,12 @@ function isCurrent(pathname: string | null, href: string) {
 }
 
 /** The panel's navigation: down the side on large screens, a menu that opens on phones. */
-export function PanelNav({ counts }: { counts: NavCounts }) {
-  return <PanelNavLinks pathname={usePathname()} counts={counts} />;
+export function PanelNav({ counts, allowed }: { counts: NavCounts; allowed: readonly string[] }) {
+  return <PanelNavLinks pathname={usePathname()} counts={counts} allowed={allowed} />;
 }
 
-export function PanelNavLinks({ pathname, counts }: { pathname: string | null; counts: NavCounts }) {
+/** `allowed` lists the sections this person can use ("staff" for owners); the menu shows only those. */
+export function PanelNavLinks({ pathname, counts, allowed }: { pathname: string | null; counts: NavCounts; allowed: readonly string[] }) {
   const [open, setOpen] = useState(false);
   // Close the phone menu after moving to another page.
   const [shownFor, setShownFor] = useState(pathname);
@@ -64,7 +68,8 @@ export function PanelNavLinks({ pathname, counts }: { pathname: string | null; c
     setShownFor(pathname);
     setOpen(false);
   }
-  const current = groups.flatMap((group) => group.links).find((link) => isCurrent(pathname, link.href));
+  const shown = groups.map((group) => ({ ...group, links: group.links.filter((link) => allowed.includes(link.section)) })).filter((group) => group.links.length > 0);
+  const current = shown.flatMap((group) => group.links).find((link) => isCurrent(pathname, link.href));
 
   return (
     <>
@@ -80,7 +85,7 @@ export function PanelNavLinks({ pathname, counts }: { pathname: string | null; c
         <span className="text-xs text-cream/60">{open ? "Close" : "All sections"}</span>
       </button>
       <nav id="panel-nav" aria-label="Staff panel" className={cn("px-3 pb-4 lg:block lg:pb-0", open ? "block" : "hidden")}>
-        {groups.map((group, index) => (
+        {shown.map((group, index) => (
           <div key={group.title ?? index} className={cn(index > 0 && "mt-5")}>
             {group.title ? <p className="mb-1.5 px-3 text-[0.65rem] font-semibold tracking-[0.2em] text-cream/50 uppercase">{group.title}</p> : null}
             <ul className="flex flex-col gap-0.5">

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { LogoLoader } from "@/components/logo-loader";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { FestivalEmblem } from "@/components/festival-emblem";
 import { getFestivals } from "@/lib/catalog";
 import { festivalHref } from "@/lib/shop-params";
 
@@ -43,7 +44,9 @@ async function FestivalGrid() {
               <span className="absolute inset-0">
                 <Image src={festival.imageUrl} alt="" fill className="object-cover" style={focusStyle(festival.imageFocus)} sizes="(max-width: 480px) 100vw, 280px" />
               </span>
-            ) : null}
+            ) : (
+              <FestivalEmblem className="items-start pt-5" boxClassName="h-[58%]" iconClassName="size-[40%]" />
+            )}
             <span className="absolute inset-0 bg-gradient-to-b from-ground/5 from-30% to-ground/85" aria-hidden="true" />
             <span className="relative px-4 font-serif text-2xl font-bold text-cream">{festival.name}</span>
             {festival.description ? <span className="relative mt-1 px-4 text-sm text-cream">{festival.description}</span> : null}

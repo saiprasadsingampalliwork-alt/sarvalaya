@@ -2,11 +2,11 @@ import { siteUrl } from "@/config/site";
 import type { StoreSettings } from "@/lib/settings";
 
 /**
- * The look shared by every email: a maroon band with the name, a cream page, and the store's
+ * The look shared by every email: a purple band with the name, a cream page, and the store's
  * contact details underneath. Inline styles and tables only, as most mail apps ignore the rest.
  */
 
-const colours = { ground: "#2b0a0f", gold: "#e3b552", page: "#f4ead6", card: "#fff9ec", ink: "#3a1416", muted: "#6e4a44", line: "#e2cfae", saffron: "#c8650f" };
+const colours = { ground: "#1f0b30", gold: "#e3b552", page: "#f4ead6", card: "#fff9ec", ink: "#2a1236", muted: "#5e4a66", line: "#e2cfae", saffron: "#c8650f" };
 
 export function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -15,7 +15,7 @@ export function escapeHtml(value: string) {
 /** A paragraph of plain text (escaped). */
 export const paragraph = (text: string) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:${colours.ink}">${escapeHtml(text)}</p>`;
 
-/** A gold-on-maroon button. */
+/** A gold-on-purple button. */
 export const button = (label: string, href: string) =>
   `<p style="margin:22px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:${colours.ground};color:${colours.gold};text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:2px;font-size:15px">${escapeHtml(label)}</a></p>`;
 

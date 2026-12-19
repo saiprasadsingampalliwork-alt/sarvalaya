@@ -7,7 +7,7 @@
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#2B0A0F", color: "#FFF4DE", fontFamily: "Georgia, serif", textAlign: "center", padding: 24 }}>
+      <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#1F0B30", color: "#FFF4DE", fontFamily: "Georgia, serif", textAlign: "center", padding: 24 }}>
         <title>Something went wrong · Sarvalaya</title>
         <main>
           <p style={{ color: "#E3B552", letterSpacing: "0.2em", textTransform: "uppercase", fontSize: 14, fontFamily: "Arial, sans-serif" }}>Sarvalaya</p>
@@ -16,7 +16,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           <button
             type="button"
             onClick={() => retry()}
-            style={{ marginTop: 24, minHeight: 44, padding: "0 28px", background: "#E3B552", color: "#2B0A0F", border: 0, borderRadius: 2, fontSize: 16, fontWeight: 600, cursor: "pointer" }}
+            style={{ marginTop: 24, minHeight: 44, padding: "0 28px", background: "#E3B552", color: "#1F0B30", border: 0, borderRadius: 2, fontSize: 16, fontWeight: 600, cursor: "pointer" }}
           >
             Try again
           </button>

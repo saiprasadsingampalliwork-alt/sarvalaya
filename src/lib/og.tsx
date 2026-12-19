@@ -8,7 +8,7 @@ import { LETTERS, REGISTERED } from "@/components/wordmark";
  */
 export const ogSize = { width: 1200, height: 630 };
 
-export const ogColors = { ground: "#2B0A0F", band: "#3A1016", gold: "#E3B552", cream: "#FFF4DE", line: "rgba(227,181,82,0.35)" };
+export const ogColors = { ground: "#1F0B30", band: "#2D1344", gold: "#E3B552", cream: "#FFF4DE", line: "rgba(227,181,82,0.35)" };
 
 /** A file in public/ as a data URL (next/og cannot fetch the site's own relative paths). */
 export async function publicFileDataUrl(path: string, type: string) {

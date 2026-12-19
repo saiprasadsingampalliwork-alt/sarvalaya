@@ -35,19 +35,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2B0A0F",
+  themeColor: "#ecd3a6",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${cormorant.variable} ${mukta.variable} h-full antialiased`}>
+    <html lang="en" data-theme="sandalwood" data-scroll-behavior="smooth" suppressHydrationWarning className={`${cormorant.variable} ${mukta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-ground font-sans text-base text-cream">
         <Script id="sarvalaya-theme" strategy="beforeInteractive">
-          {/* Applies the saved theme before the page is drawn, so it never flashes burgundy first.
-              The staff panel (/admin) keeps its own choice, apart from the shop's.
-              Gold & purple (switched off): "purple" with bar colour "#1f0b30" in place of
-              "sandalwood" and "#ecd3a6" below. */}
-          {`(function(){document.documentElement.classList.add("js");try{var key=(location.pathname+"/").indexOf("/admin/")===0?"sarvalaya-staff-theme":"sarvalaya-theme";if(localStorage.getItem(key)==="sandalwood"){document.documentElement.setAttribute("data-theme","sandalwood");var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#ecd3a6");}}catch(e){}})();`}
+          {/* Sandalwood is the default (data-theme on <html> above). This switches to the dark purple
+              look before the page is drawn, only for someone who chose it, so it never flashes
+              sandalwood first ("burgundy" is what the retired dark theme saved). The staff panel
+              (/admin) keeps its own choice, apart from the shop's. */}
+          {`(function(){document.documentElement.classList.add("js");try{var key=(location.pathname+"/").indexOf("/admin/")===0?"sarvalaya-staff-theme":"sarvalaya-theme";var saved=localStorage.getItem(key);if(saved==="purple"||saved==="burgundy"){document.documentElement.removeAttribute("data-theme");var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#1f0b30");}}catch(e){}})();`}
         </Script>
         <SubmitGuard />
         <ToastProvider>{children}</ToastProvider>

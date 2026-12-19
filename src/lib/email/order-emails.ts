@@ -56,7 +56,7 @@ function storeAddress(store: StoreSettings) {
   return ["Sarvalaya", ...addressLines(store)];
 }
 
-const lines = (values: string[]) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3a1416">${values.map(escapeHtml).join("<br>")}</p>`;
+const lines = (values: string[]) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#2a1236">${values.map(escapeHtml).join("<br>")}</p>`;
 
 /** The customer's email for one step, or null when there is nothing to say at that step. */
 function customerEmail(kind: OrderEmailKind, loaded: LoadedOrder, store: StoreSettings) {

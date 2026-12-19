@@ -2,8 +2,11 @@
 @config "../../tailwind.config.ts";
 
 :root {
-  --ground: #2b0a0f;
-  --band: #3a0e15;
+  /* Gold & purple: the dark theme, using the purples inside the logo. The page, panels one step
+     lighter, mid-tone lines and a saffron accent. These are the base values; the default look is
+     sandalwood, which app/layout.tsx puts on <html> (see html[data-theme="sandalwood"] below). */
+  --ground: #1f0b30;
+  --band: #2d1344;
   --gold: #e3b552;
   --saffron: #e8891d;
   --cream: #fff4de;
@@ -11,31 +14,27 @@
      theme cream is the dark text colour, so those sections need their own token. */
   --paper: #fff4de;
   --card: #fff9ec;
+  --ink: #2a1236;
+  --price: #6b2463;
+  --line: #5a3470;
+  --on-saffron: #1f0b30;
+  color-scheme: dark;
+}
+
+/* Gold & burgundy: the old dark theme, retired at the client's request (2026-12-19). To bring it
+   back as the default, swap these values into :root above, and the bar colour "#2B0A0F" into
+   components/theme-toggle.tsx and app/layout.tsx.
+  --ground: #2b0a0f;
+  --band: #3a0e15;
+  --gold: #e3b552;
+  --saffron: #e8891d;
+  --cream: #fff4de;
+  --paper: #fff4de;
+  --card: #fff9ec;
   --ink: #3a1416;
   --price: #8a2a12;
   --line: #6b2a22;
   --on-saffron: #2b0a0f;
-  color-scheme: dark;
-}
-
-/* Gold & purple: switched off for now (replaced by sandalwood below). To bring it back, uncomment
-   this block, the purple lines in components/theme-toggle.tsx and app/layout.tsx, and the switch
-   thumb rule further down.
-   Gold & purple was built like the burgundy theme (page, one step lighter panels, mid-tone lines,
-   saffron accent), using the purples inside the logo. Only the colour values differ.
-html[data-theme="purple"] {
-  --ground: #1f0b30;
-  --band: #2d1344;
-  --gold: #e3b552;
-  --saffron: #e8891d;
-  --on-saffron: #1f0b30;
-  --cream: #fff4de;
-  --paper: #fff4de;
-  --card: #fff9ec;
-  --ink: #2a1236;
-  --price: #6b2463;
-  --line: #5a3470;
-}
 */
 
 /* Sandalwood & gold: the light theme, in warm tones. The page is the golden beige of sandalwood
@@ -627,10 +626,6 @@ body {
 .theme-switch-thumb {
   transition: transform 180ms ease;
 }
-
-/* html[data-theme="purple"] .theme-switch-thumb {
-  transform: translateX(28px);
-} */
 
 html[data-theme="sandalwood"] .theme-switch-thumb {
   transform: translateX(28px);

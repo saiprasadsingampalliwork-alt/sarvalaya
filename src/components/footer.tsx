@@ -14,10 +14,11 @@ export async function Footer() {
     <footer className="border-t border-line bg-ground pt-16 pb-10">
       <Container className="flex flex-wrap justify-between gap-x-16 gap-y-8">
         <div className="flex min-w-0 flex-1 basis-[280px] flex-col gap-3">
-          <p className="flex items-center gap-3 text-gold">
+          {/* Goes to the home page, like the logo in the header. */}
+          <Link href="/" className="flex w-fit items-center gap-3 text-gold">
             <BrandMark className="size-14" />
             <Wordmark className="w-44" />
-          </p>
+          </Link>
           <p className="max-w-sm leading-relaxed text-cream">
             {store.footerLine}
           </p>

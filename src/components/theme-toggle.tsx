@@ -11,22 +11,20 @@ export type ThemeArea = "shop" | "staff";
 const STORAGE_KEYS: Record<ThemeArea, string> = { shop: "sarvalaya-theme", staff: "sarvalaya-staff-theme" };
 const THEME_EVENT = "sarvalaya-theme-change";
 
-// The second theme is sandalwood & gold. Gold & purple is switched off for now: to bring it
-// back, swap the commented lines below (and in app/layout.tsx and app/globals.css).
-// type Palette = "burgundy" | "purple";
-type Palette = "burgundy" | "sandalwood";
+// Two themes: sandalwood & gold (light, the default) and gold & purple (dark). Gold & burgundy,
+// the old dark theme, is retired (its values are kept in a comment in app/globals.css).
+type Palette = "purple" | "sandalwood";
 const ALTERNATE = "sandalwood" as const;
-// const ALTERNATE = "purple" as const;
 
 /** Browser bar colour for each theme (matches --ground). */
 const barColour: Record<Palette, string> = {
-  burgundy: "#2B0A0F",
+  purple: "#1f0b30",
   sandalwood: "#ecd3a6",
-  // purple: "#1f0b30",
+  // burgundy (retired): "#2B0A0F",
 };
 
 function readTheme(): Palette {
-  return document.documentElement.dataset.theme === ALTERNATE ? ALTERNATE : "burgundy";
+  return document.documentElement.dataset.theme === ALTERNATE ? ALTERNATE : "purple";
 }
 
 function subscribe(onStoreChange: () => void) {
@@ -52,9 +50,11 @@ function showTheme(theme: Palette) {
 
 function savedTheme(area: ThemeArea): Palette {
   try {
-    return localStorage.getItem(STORAGE_KEYS[area]) === ALTERNATE ? ALTERNATE : "burgundy";
+    // Only someone who chose the dark look gets it ("burgundy" is what the retired dark theme saved).
+    const saved = localStorage.getItem(STORAGE_KEYS[area]);
+    return saved === "purple" || saved === "burgundy" ? "purple" : ALTERNATE;
   } catch {
-    return "burgundy";
+    return ALTERNATE;
   }
 }
 
@@ -76,7 +76,7 @@ function applyTheme(theme: Palette, area: ThemeArea) {
 }
 
 export function ThemeToggle({ area = "shop" }: { area?: ThemeArea }) {
-  const theme = useSyncExternalStore(subscribe, readTheme, () => "burgundy" as const);
+  const theme = useSyncExternalStore(subscribe, readTheme, () => ALTERNATE);
 
   // Moving between the shop and the staff panel without a full page load keeps the other area's
   // look on <html>, so put this area's saved look back.
@@ -92,13 +92,11 @@ export function ThemeToggle({ area = "shop" }: { area?: ThemeArea }) {
       role="switch"
       aria-checked={alternate}
       aria-label="Light theme"
-      title={alternate ? "Light (sandalwood) look: switch to dark" : "Dark (maroon) look: switch to light"}
-      // aria-label={alternate ? "Gold and purple theme" : "Gold and burgundy theme"}
-      // title={alternate ? "Gold & purple" : "Gold & burgundy"}
-      onClick={() => applyTheme(alternate ? "burgundy" : ALTERNATE, area)}
+      title={alternate ? "Light (sandalwood) look: switch to dark" : "Dark (purple) look: switch to light"}
+      onClick={() => applyTheme(alternate ? "purple" : ALTERNATE, area)}
       className="group inline-flex h-11 shrink-0 items-center rounded-full"
     >
-      {/* A day/night switch: the moon side is the dark maroon look, the sun side the light sandalwood one. */}
+      {/* A day/night switch: the moon side is the dark purple look, the sun side the light sandalwood one. */}
       <span className="relative flex h-8 w-[60px] items-center justify-between rounded-full bg-cream/10 px-[9px] ring-1 ring-gold/45 transition-[box-shadow,background-color] ring-inset group-hover:ring-gold group-focus-visible:ring-2 group-focus-visible:ring-gold">
         <MoonIcon className="theme-track-icon theme-track-moon size-3.5 text-cream" />
         <SunIcon className="theme-track-icon theme-track-sun size-3.5 text-cream" />

@@ -6,10 +6,10 @@ import { Icon } from "../../../icons";
 
 const widths = { computer: 1280, phone: 390 } as const;
 
-/** The shop's two looks: maroon (dark, the default) and sandalwood (light). Visitors can switch between them. */
+/** The shop's two looks: sandalwood (light, the default) and purple (dark). Visitors can switch between them. */
 const themes = [
-  { value: "maroon", label: "Dark", hint: "Maroon" },
   { value: "sandalwood", label: "Light", hint: "Sandalwood" },
+  { value: "purple", label: "Dark", hint: "Purple" },
 ] as const;
 type Theme = (typeof themes)[number]["value"];
 const noSubscribe = () => () => {};
@@ -24,8 +24,8 @@ export function SectionPreview({ sectionId, version, open, onClose }: { sectionI
   // it, so it is read once the page is running).
   const browserTheme = useSyncExternalStore(
     noSubscribe,
-    (): Theme => (document.documentElement.getAttribute("data-theme") === "sandalwood" ? "sandalwood" : "maroon"),
-    (): Theme => "maroon",
+    (): Theme => (document.documentElement.getAttribute("data-theme") === "sandalwood" ? "sandalwood" : "purple"),
+    (): Theme => "sandalwood",
   );
   const [picked, setTheme] = useState<Theme | null>(null);
   const theme = picked ?? browserTheme;

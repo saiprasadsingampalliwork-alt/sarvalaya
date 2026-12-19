@@ -62,7 +62,7 @@ export function SlideList({ slides }: { slides: SlideRow[] }) {
                 </span>
                 <span className="text-xs text-cream/60">{slide.isActive ? "Showing" : "Switched off"}</span>
               </span>
-              <span className="flex flex-wrap items-center gap-2">
+              <span className="flex w-full flex-wrap items-center gap-2">
                 <MoveButtons
                   first={index === 0}
                   last={index === slides.length - 1}
@@ -76,14 +76,14 @@ export function SlideList({ slides }: { slides: SlideRow[] }) {
                   disabled={pending}
                   aria-busy={busy === `${slide.id}:active` || undefined}
                   onClick={() => run(`${slide.id}:active`, async () => setMessage(await setSlideActive(slide.id, !slide.isActive)))}
-                  className="inline-flex min-h-9 items-center rounded-[3px] border border-line px-3 text-sm text-cream/85 hover:border-gold"
+                  className="inline-flex min-h-9 items-center justify-center rounded-[3px] border border-line px-3 text-sm whitespace-nowrap text-cream/85 hover:border-gold max-sm:flex-auto"
                 >
                   {slide.isActive ? "Switch off" : "Switch on"}
                 </button>
-                <Link href={`/admin/homepage/slides/${slide.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground">
+                <Link href={`/admin/homepage/slides/${slide.id}`} className="inline-flex min-h-9 items-center justify-center rounded-[3px] border border-gold px-3 text-sm whitespace-nowrap text-gold hover:bg-gold hover:text-ground max-sm:flex-auto">
                   Edit
                 </Link>
-                <ConfirmButton compact className="max-sm:ml-auto" label="Delete" confirmLabel="Delete" question="Delete this slide?" onConfirm={async () => setMessage(await deleteSlide(slide.id))} />
+                <ConfirmButton compact label="Delete" confirmLabel="Delete" question="Delete this slide?" onConfirm={async () => setMessage(await deleteSlide(slide.id))} />
               </span>
             </span>
           </li>

@@ -101,8 +101,8 @@ async function CouponList({ searchParams }: { searchParams: SearchParams }) {
                     {coupon.startsAt ? `From ${formatDate(coupon.startsAt)}` : "From now"}
                     {coupon.endsAt ? ` until ${formatDate(coupon.endsAt)}` : ", no end date"}
                   </p>
-                  <span className="flex items-center gap-2">
-                    <Link href={`/admin/discounts/${coupon.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground">
+                  <span className="flex items-center gap-2 max-sm:w-full">
+                    <Link href={`/admin/discounts/${coupon.id}`} className="inline-flex min-h-9 items-center justify-center rounded-[3px] border border-gold px-3 text-sm whitespace-nowrap text-gold hover:bg-gold hover:text-ground max-sm:flex-auto">
                       Edit
                     </Link>
                     <CouponActions id={coupon.id} isActive={coupon.isActive} used={coupon.usedCount > 0} />

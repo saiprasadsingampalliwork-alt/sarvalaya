@@ -11,13 +11,13 @@ export function StockEditor({ id, stock, name, size }: { id: string; stock: numb
   const [state, action, pending] = useActionState<ProductActionState | null, FormData>(setStock, null);
 
   return (
-    <form action={action} className="flex items-center gap-2">
+    // Phones: "Stock" (or the size), a count box filling the row, then Save; the saved note goes
+    // underneath. Wider screens: a compact row beside the product.
+    <form action={action} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-2 md:flex">
       <input type="hidden" name="id" value={id} />
-      {size ? (
-        <span className="w-20 truncate text-right text-xs text-cream/70" aria-hidden="true" title={size}>
-          {size}
-        </span>
-      ) : null}
+      <span className={cn("truncate text-xs text-cream/70 md:w-20 md:text-right", !size && "md:hidden")} aria-hidden="true" title={size}>
+        {size ?? "Stock"}
+      </span>
       <label htmlFor={`stock-${id}`} className="sr-only">
         Stock of {name}
       </label>
@@ -30,12 +30,12 @@ export function StockEditor({ id, stock, name, size }: { id: string; stock: numb
         min={0}
         step={1}
         defaultValue={stock}
-        className={cn(inputClass, "w-20! px-2 text-center", stock === 0 && "border-saffron")}
+        className={cn(inputClass, "px-2 text-center md:w-20!", stock === 0 && "border-saffron")}
       />
-      <button type="submit" disabled={pending} aria-busy={pending || undefined} className="inline-flex min-h-11 items-center rounded-[2px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground disabled:opacity-60">
+      <button type="submit" disabled={pending} aria-busy={pending || undefined} className="inline-flex min-h-11 items-center justify-center rounded-[2px] border border-gold px-4 text-sm text-gold hover:bg-gold hover:text-ground disabled:opacity-60">
         {pending ? "Saving" : "Save"}
       </button>
-      <span role="status" className={cn("w-12 text-xs", state?.ok ? "text-cream/70" : "text-saffron")}>
+      <span role="status" className={cn("col-span-3 -mt-1 text-right text-xs empty:-mt-2 md:mt-0 md:w-12 md:text-left md:empty:mt-0", state?.ok ? "text-cream/70" : "text-saffron")}>
         {pending ? "" : state?.message}
       </span>
     </form>

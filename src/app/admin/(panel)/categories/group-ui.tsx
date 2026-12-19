@@ -60,11 +60,11 @@ export function GroupItem({ kind, row, index, count, nested = false }: { kind: G
             disabled={pending}
             aria-busy={busy === "active" || undefined}
             onClick={() => run("active", () => setGroupActive(kind, row.id, !row.isActive))}
-            className="inline-flex min-h-9 items-center rounded-[3px] border border-line px-3 text-sm text-cream/85 hover:border-gold disabled:opacity-60"
+            className="inline-flex min-h-9 items-center justify-center rounded-[3px] border border-line px-3 text-sm whitespace-nowrap text-cream/85 hover:border-gold disabled:opacity-60 max-sm:flex-auto"
           >
             {row.isActive ? "Switch off" : "Switch on"}
           </button>
-          <Link href={`${base[kind]}/${row.id}`} className="inline-flex min-h-9 items-center rounded-[3px] border border-gold px-3 text-sm text-gold hover:bg-gold hover:text-ground">
+          <Link href={`${base[kind]}/${row.id}`} className="inline-flex min-h-9 items-center justify-center rounded-[3px] border border-gold px-3 text-sm whitespace-nowrap text-gold hover:bg-gold hover:text-ground max-sm:flex-auto">
             Edit
           </Link>
           {row.isActive ? (
@@ -72,7 +72,7 @@ export function GroupItem({ kind, row, index, count, nested = false }: { kind: G
               View
             </Link>
           ) : null}
-          <ConfirmButton compact className="max-sm:ml-auto" lock={lock} label="Delete" confirmLabel="Delete" question={`Delete ${row.name}?`} onConfirm={async () => setMessage(await deleteGroup(kind, row.id))} />
+          <ConfirmButton compact lock={lock} label="Delete" confirmLabel="Delete" question={`Delete ${row.name}?`} onConfirm={async () => setMessage(await deleteGroup(kind, row.id))} />
         </span>
       </div>
       {message && !message.ok ? <p className="mt-1 text-sm text-saffron">{message.message}</p> : null}

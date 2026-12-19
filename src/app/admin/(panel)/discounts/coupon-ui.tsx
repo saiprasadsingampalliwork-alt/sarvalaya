@@ -12,11 +12,11 @@ export function CouponActions({ id, isActive, used }: { id: string; isActive: bo
   const { pending, run } = useBusy();
   const [message, setMessage] = useState<CouponState | null>(null);
   return (
-    <span className={cn("flex flex-wrap items-center gap-2", pending && "opacity-70")}>
-      <button type="button" disabled={pending} aria-busy={pending || undefined} onClick={() => run("active", () => setCouponActive(id, !isActive))} className="inline-flex min-h-9 items-center rounded-[3px] border border-line px-3 text-sm text-cream/85 hover:border-gold">
+    <span className={cn("flex flex-wrap items-center gap-2 max-sm:flex-1 max-sm:flex-nowrap", pending && "opacity-70")}>
+      <button type="button" disabled={pending} aria-busy={pending || undefined} onClick={() => run("active", () => setCouponActive(id, !isActive))} className="inline-flex min-h-9 items-center justify-center rounded-[3px] border border-line px-3 text-sm whitespace-nowrap text-cream/85 hover:border-gold max-sm:flex-auto">
         {isActive ? "Switch off" : "Switch on"}
       </button>
-      {used ? null : <ConfirmButton label="Delete" confirmLabel="Delete" question="Delete this code?" onConfirm={async () => setMessage(await deleteCoupon(id))} />}
+      {used ? null : <ConfirmButton compact label="Delete" confirmLabel="Delete" question="Delete this code?" onConfirm={async () => setMessage(await deleteCoupon(id))} />}
       {message && !message.ok ? <span className="text-xs text-saffron">{message.message}</span> : null}
     </span>
   );

@@ -172,6 +172,21 @@ export function CheckoutForm({ lines, subtotal, shop, customer }: { lines: reado
           <p className="text-sm text-cream/70">
             No payment now. We call you to confirm the price, {pickup ? "when to collect" : "delivery"} and how you would like to pay.
           </p>
+          <p className="text-sm text-cream/70">
+            By sending this request you agree to our{" "}
+            <Link href="/terms" target="_blank" className="text-gold underline underline-offset-4">
+              terms
+            </Link>
+            ,{" "}
+            <Link href="/returns" target="_blank" className="text-gold underline underline-offset-4">
+              returns policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" target="_blank" className="text-gold underline underline-offset-4">
+              privacy policy
+            </Link>
+            .<span className="sr-only"> These links open in a new tab, so your order details stay here.</span>
+          </p>
         </div>
       </form>
 

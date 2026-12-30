@@ -13,6 +13,11 @@ import { startWords, stopOffersWords, stopWords } from "@/lib/whatsapp/templates
  * Anything else a customer writes is saved under Messages in the staff panel. Meta's delivery
  * reports update the order's history and the announcement's counts.
  *
+ * Coexistence: the shop's number can stay active in the WhatsApp Business app on the owner's phone
+ * while the API uses it too. Meta then also sends "smb_message_echoes" (what staff typed in the app)
+ * and "smb_app_state_sync" (the app's contacts). An echo is added to that customer's entry under
+ * Messages and marks it handled, since someone has already answered.
+ *
  * Meta resends anything not answered quickly and may send a message twice, so the webhook answers
  * at once, does the work afterwards, and handles each message id only once.
  */
@@ -45,7 +50,18 @@ type IncomingMessage = {
   interactive?: { button_reply?: { title?: string }; list_reply?: { title?: string } };
 };
 type StatusReport = { id?: string; status?: string; errors?: { code?: number; title?: string; message?: string; error_data?: { details?: string } }[] };
-type Change = { value?: { contacts?: { wa_id?: string; profile?: { name?: string } }[]; messages?: IncomingMessage[]; statuses?: StatusReport[] } };
+/** A message staff sent from the WhatsApp Business app (coexistence). `to` is the customer. */
+type Echo = { id?: string; to?: string; type?: string; text?: { body?: string } };
+type Change = {
+  field?: string;
+  value?: {
+    contacts?: { wa_id?: string; profile?: { name?: string } }[];
+    messages?: IncomingMessage[];
+    statuses?: StatusReport[];
+    message_echoes?: Echo[];
+    state_sync?: { type?: string; action?: string }[];
+  };
+};
 type Payload = { entry?: { changes?: Change[] }[] };
 
 function messageText(message: IncomingMessage) {
@@ -127,6 +143,23 @@ async function handle(message: IncomingMessage, phone: string, profileName: stri
   }
 }
 
+/** A reply staff typed in the Business app: shown with the customer's messages, which it marks handled. */
+async function handleEcho(echo: Echo, phone: string) {
+  const text = echo.type === "text" ? (echo.text?.body ?? "").trim() : "";
+  const line = `[Shop replied on WhatsApp] ${text || `(${kindOf[echo.type ?? ""] ?? "a message"})`}`;
+  const open = await prisma.contactMessage.findFirst({
+    where: { phone, topic: "whatsapp", handledAt: null },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, message: true },
+  });
+  // Nothing waiting for an answer, so there is nothing to update.
+  if (!open) return;
+  await prisma.contactMessage.update({
+    where: { id: open.id },
+    data: { message: `${open.message}\n${line}`.slice(-4000), handledAt: new Date(), handledBy: "WhatsApp Business app" },
+  });
+}
+
 // Meta's delivery steps, in order. "failed" can follow any of them.
 const steps: Record<string, number> = { accepted: 0, sent: 1, delivered: 2, read: 3 };
 
@@ -183,6 +216,19 @@ export async function POST(request: NextRequest) {
           console.error("[whatsapp] Couldn't handle a reply:", error);
         }
       }
+      // Coexistence: messages staff sent from the Business app.
+      for (const echo of change.value?.message_echoes ?? []) {
+        try {
+          const phone = indianMobile(echo.to);
+          if (!phone || !echo.id || !(await firstTime(echo.id))) continue;
+          await handleEcho(echo, phone);
+        } catch (error) {
+          console.error("[whatsapp] Couldn't handle a message sent from the Business app:", error);
+        }
+      }
+      // The app's contact list is synced to Meta, not to us: contacts there never become offer
+      // recipients, as agreeing to offers is only recorded from the shop's own forms.
+      if (change.field === "smb_app_state_sync") console.info(`[whatsapp] Business app sync: ${change.value?.state_sync?.length ?? 0} change(s) ignored.`);
       for (const report of change.value?.statuses ?? []) {
         try {
           await applyStatus(report);

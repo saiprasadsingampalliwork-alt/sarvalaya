@@ -104,9 +104,10 @@ async function Content() {
           <ol className="list-decimal space-y-1.5 pl-5">
             <li>The family creates a Meta Business account, verifies the business, and adds the shop&rsquo;s WhatsApp number in WhatsApp Manager.</li>
             <li>The developer adds WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN to the website&rsquo;s settings on Vercel.</li>
-            <li>In the Meta app, set the webhook to this website&rsquo;s /api/whatsapp with the same verify token, and subscribe to “messages”, so replies, STOP and delivery reports reach the shop.</li>
+            <li>In the Meta app, set the webhook to this website&rsquo;s /api/whatsapp with the same verify token, and subscribe to “messages”, “smb_message_echoes” and “smb_app_state_sync”, so replies, STOP and delivery reports reach the shop.</li>
             <li>Create the templates below in WhatsApp Manager, word for word, and wait for Meta to approve them.</li>
           </ol>
+          <p>The shop&rsquo;s number can also stay in the WhatsApp Business app on the phone (coexistence). Replies typed there are added to the customer&rsquo;s entry under Messages and mark it handled.</p>
           <p>WhatsApp charges for each message the shop starts. Marketing messages cost more than order updates. Replies from customers appear under Messages.</p>
           <p>“Sent” means WhatsApp accepted the message. “Delivered” and “failed” follow from WhatsApp&rsquo;s reports, usually within minutes; a message that doesn&rsquo;t reach an order&rsquo;s customer is noted in that order&rsquo;s history.</p>
           <p>A long announcement can be cut off part-way by the hosting&rsquo;s time limit. It then shows &ldquo;Stopped part-way&rdquo;: Continue sends only to customers not yet sent to. Anyone it was sending to at that moment is counted as failed rather than sent again, as their message may already have arrived. &ldquo;Left out&rdquo; means they stopped offers after it was queued, or staff stopped it.</p>
